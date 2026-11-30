@@ -113,12 +113,13 @@ public static class RulesText
 
         new("Combat",
         [
-            "Initiative : jet de Célérité contre le Niveau de l'ennemi le plus dangereux. Ceux qui réussissent jouent un tour gratuit.",
-            "Un tour : les joueurs agissent (une action et un déplacement court), puis les ennemis attaquent.",
+            "Initiative : jet de Célérité contre le Niveau de l'ennemi le plus dangereux. Ceux qui réussissent jouent un tour gratuit avant tout le monde.",
+            "Un tour : les joueurs agissent (une action et un déplacement court), dans l'ordre qu'ils veulent, puis les ennemis attaquent.",
             "Attaquer : jet contre le Niveau de la cible, avec la Réserve de ta Vocation. Réussite : dégâts de l'arme, moins l'Armure de la cible.",
             "Te défendre : jet contre le Niveau de l'attaquant. Célérité pour esquiver, Puissance pour parer, Éther pour résister à un sort.",
             "Défense ratée : ses dégâts, moins ton Armure, retirés de la Puissance, puis de la Célérité, puis de l'Éther.",
             "Armes : légère 2 dégâts (attaque facilitée d'un cran), moyenne 4, lourde 6.",
+            "Bouclier : il occupe une main, donc pas d'arme lourde, d'arc ni de catalyseur. Réservé aux Vocations « En première ligne » et « Au corps à corps ». Défenses de Puissance et de Célérité facilitées d'un cran ; il ne protège pas des sorts.",
             "Distances : au contact, proche (un déplacement court), loin (un tour entier).",
         ],
         [

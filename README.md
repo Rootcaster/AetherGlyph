@@ -5,6 +5,9 @@
 Le JDR **AetherGlyph** dans FINAL FANTASY XIV : fiche de personnage, jets annoncés
 dans le chat et outils du MJ. Création de fan gratuite et non officielle, par RootCaster.
 
+Le site du jeu : **https://rootcaster.github.io/AetherGlyph/** (livre de règles, créateur de
+personnage, kit Discord).
+
 ## Installer
 
 1. En jeu, tape `/xlsettings` et ouvre l'onglet **Expérimental**.
@@ -32,7 +35,7 @@ Les mises à jour arrivent ensuite toutes seules.
 
 **Maître du jeu**
 - Scène : description, puis jet demandé avec la Difficulté et la caractéristique visée.
-- PNJ en combat : PV, Armure, pouvoirs spéciaux, annonces d'attaque.
+- Combat : PNJ (PV, Armure, pouvoirs spéciaux, annonces d'attaque) et ordre d'initiative.
 - Fiches des joueurs, mises à jour depuis les résultats lus dans le chat.
 - Notes et rappel des règles à envoyer aux joueurs.
 

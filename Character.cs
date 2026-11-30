@@ -66,6 +66,8 @@ public class Character
     public int Armor = 1;
     /// <summary>Tenue plus lourde que ce que le Type permet : Effort de Célérité +1 par niveau.</summary>
     public bool OverArmored;
+    /// <summary>Bouclier tenu en main : défenses de Puissance et de Célérité facilitées d'un cran, pas contre les sorts.</summary>
+    public bool Shield;
 
     public List<Skill> Skills = [];
     public List<Modifier> Modifiers = [];
@@ -117,6 +119,19 @@ public class Character
         }
     }
 
+    /// <summary>Retire les compétences et facilités strictement identiques, laissées par un ancien bug d'enregistrement. Renvoie vrai si la fiche a changé.</summary>
+    public bool RemoveDuplicates()
+    {
+        this.Skills ??= [];
+        this.Modifiers ??= [];
+        var before = this.Skills.Count + this.Modifiers.Count;
+        var seen = new HashSet<string>();
+        this.Skills.RemoveAll(s => s == null || !seen.Add($"{s.Name}|{s.Level}"));
+        seen.Clear();
+        this.Modifiers.RemoveAll(m => m == null || !seen.Add($"{m.Name}|{m.Kind}|{m.Mode}|{m.Steps}|{m.Damage}|{m.Cost}|{m.AppliesTo}"));
+        return this.Skills.Count + this.Modifiers.Count != before;
+    }
+
     public void Clamp()
     {
         this.Rank = Math.Clamp(this.Rank, 1, 6);
@@ -159,7 +174,7 @@ public class Character
         for (var i = 0; i < 3; i++)
             sb.AppendLine($"{Rules.PoolNames[i]} : {this.Cur[i]} / {this.Max[i]}   |   Maîtrise : {this.Edge[i]}");
         sb.AppendLine($"**Effort :** {this.Effort}");
-        sb.AppendLine($"**Arme :** {this.Weapon} ({this.WeaponDamage} dégâts)   |   **Armure :** {this.Armor}");
+        sb.AppendLine($"**Arme :** {this.Weapon} ({this.WeaponDamage} dégâts)   |   **Armure :** {this.Armor}   |   **Bouclier :** {(this.Shield ? "oui" : "non")}");
         var skills = new List<string>();
         foreach (var s in this.Skills)
             if (s.Name.Trim().Length > 0) skills.Add($"{s.Name.Trim()} ({(s.Level >= 2 ? "S" : "E")})");

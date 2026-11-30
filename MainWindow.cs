@@ -44,7 +44,7 @@ public sealed partial class MainWindow : Window
         this.SizeConstraints = new WindowSizeConstraints
         {
             MinimumSize = new Vector2(430, 420),
-            MaximumSize = new Vector2(900, 1400),
+            MaximumSize = new Vector2(1400, 1400),
         };
         this.Size = new Vector2(480, 720);
         this.SizeCondition = ImGuiCond.FirstUseEver;
@@ -58,6 +58,7 @@ public sealed partial class MainWindow : Window
 
     public override void Draw()
     {
+        this.windowSize = ImGui.GetWindowSize();
         if (!this.roleChosen)
         {
             this.DrawRoleChooser();
@@ -511,6 +512,13 @@ public sealed partial class MainWindow : Window
         var cost = this.manualCost;
         var trainings = p.SkillSteps > 0 ? 1 : 0;
         p.Extras.Clear();
+        // Bouclier tenu en main : un cran en défense de Puissance ou de Célérité, rien contre les sorts.
+        if (c.Shield && p.Mode == 2 && p.Pool != 2)
+        {
+            eases++;
+            p.Extras.Add("Bouclier");
+        }
+
         foreach (var m in c.Modifiers)
         {
             if (!this.checkedMods.Contains(m) || !m.AppliesTo(p.Mode)) continue;
@@ -762,6 +770,8 @@ public sealed partial class MainWindow : Window
         ImGui.InputInt("Armure", ref c.Armor);
         c.Armor = Math.Clamp(c.Armor, 0, 9);
         ImGui.Checkbox("Tenue plus lourde que ce que ma Voie permet", ref c.OverArmored);
+        ImGui.Checkbox("Je porte un bouclier", ref c.Shield);
+        Help("Une main : pas avec une arme lourde, un arc ou un catalyseur. Réservé aux Vocations\n« En première ligne » et « Au corps à corps » armées d'une arme légère ou moyenne.\nTes défenses de Puissance et de Célérité sont facilitées d'un cran, compté tout seul au jet.\nIl ne protège pas des sorts (défense d'Éther).");
         Text("Éclat 1", ref c.Eclat1, W);
         Text("Éclat 2", ref c.Eclat2, W);
 
@@ -1075,6 +1085,23 @@ public sealed partial class MainWindow : Window
         cfg.SendDelay = Math.Clamp(cfg.SendDelay, 0.5f, 5f);
         cfg.SayDelay = Math.Clamp(cfg.SayDelay, 1f, 10f);
         ImGui.TextColored(Soft, "Si le jeu répond « Impossible de dire plusieurs fois de suite », augmente le délai du /dire.");
+
+        if (cfg.Role == 1)
+        {
+            var gm = cfg.Gm;
+            gm.EmoteStyle = Math.Clamp(gm.EmoteStyle, 0, GmState.EmoteStyles.Length - 1);
+            ImGui.Spacing();
+            ImGui.TextColored(Crystal, "Descriptions des PNJ (emote RP)");
+            ImGui.SetNextItemWidth(220);
+            if (ImGui.BeginCombo("Signes autour du texte", GmState.EmoteStyles[gm.EmoteStyle]))
+            {
+                for (var i = 0; i < GmState.EmoteStyles.Length; i++)
+                    if (ImGui.Selectable(GmState.EmoteStyles[i], i == gm.EmoteStyle)) gm.EmoteStyle = i;
+                ImGui.EndCombo();
+            }
+
+            ImGui.TextColored(Soft, "Exemple : " + GmState.Emote("Gobelin bondit hors des fourrés.", gm.EmoteStyle));
+        }
 
         ImGui.Spacing();
         ImGui.TextColored(Crystal, "Rôle");

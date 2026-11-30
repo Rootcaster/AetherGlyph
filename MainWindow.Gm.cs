@@ -79,7 +79,7 @@ public sealed partial class MainWindow
     {
         if (!ImGui.BeginTabBar("##gmtabs")) return;
         Tab("Scène", this.DrawSceneTab);
-        Tab("PNJ en combat", this.DrawNpcTab);
+        Tab("Combat", this.DrawNpcTab);
         Tab("Joueurs", this.DrawPartyTab);
         Tab("Notes", this.DrawNotesTab);
         Tab("Règles", this.DrawRulesTab);
@@ -157,10 +157,21 @@ public sealed partial class MainWindow
 
     // ---------------------------------------------------------------- onglet PNJ
 
+    private Vector2 windowSize;
+    private bool npcTabWidened;
+
     private void DrawNpcTab()
     {
         var gm = this.Gm;
 
+        // Deux colonnes ne tiennent pas dans la fenêtre étroite d'origine : on l'élargit une fois, le MJ reste libre de la réduire ensuite.
+        if (!this.npcTabWidened)
+        {
+            this.npcTabWidened = true;
+            if (this.windowSize.X < 860) ImGui.SetWindowSize(this.WindowName, new Vector2(900, this.windowSize.Y));
+        }
+
+        // Bandeau commun aux deux colonnes : tour, groupe, canal.
         ImGui.TextColored(Crystal, $"Tour {gm.Round}");
         ImGui.SameLine();
         if (ImGui.SmallButton("Tour suivant")) gm.Round++;
@@ -168,21 +179,46 @@ public sealed partial class MainWindow
         if (ImGui.SmallButton("Nouveau combat"))
         {
             gm.Round = 1;
+            gm.InitCurrent = 0;
             foreach (var n in gm.Npcs)
                 foreach (var pw in n.Powers) pw.Used = false;
         }
 
-        if (ImGui.IsItemHovered()) ImGui.SetTooltip("Revient au tour 1 et rend leurs pouvoirs à tous les PNJ.\nLes PV ne sont pas touchés.");
-
-        ImGui.SetNextItemWidth(110);
+        if (ImGui.IsItemHovered()) ImGui.SetTooltip("Revient au tour 1, rend leurs pouvoirs à tous les PNJ\net redonne la main au premier de l'ordre d'initiative.\nLes PV ne sont pas touchés.");
+        ImGui.SameLine();
+        ImGui.SetNextItemWidth(90);
         ImGui.InputInt("Joueurs", ref gm.Players);
         gm.Players = Math.Clamp(gm.Players, 1, 8);
         ImGui.SameLine();
-        ImGui.SetNextItemWidth(130);
+        ImGui.SetNextItemWidth(110);
         ImGui.SliderInt("Transcendance", ref gm.Transcendence, 0, 3);
         Help("Jauge de groupe : +1 à chaque 19 ou 20 des joueurs et à chaque intrusion acceptée.\nÀ 3, un joueur peut la déclencher, puis elle retombe à 0.");
 
-        ImGui.SetNextItemWidth(110);
+        ImGui.TextColored(Crystal, "Canal des annonces");
+        ImGui.SameLine();
+        this.DrawChannelPicker();
+        ImGui.Separator();
+
+        // Deux colonnes : les PNJ à gauche, l'initiative à droite.
+        var spacing = ImGui.GetStyle().ItemSpacing.X;
+        var total = ImGui.GetContentRegionAvail().X;
+        var right = Math.Clamp(total * 0.38f, 250f, 380f);
+        var left = Math.Max(200f, total - right - spacing);
+
+        ImGui.BeginChild("##npccol", new Vector2(left, 0));
+        this.DrawNpcColumn();
+        ImGui.EndChild();
+        ImGui.SameLine();
+        ImGui.BeginChild("##initcol", new Vector2(0, 0), true);
+        this.DrawInitiative();
+        ImGui.EndChild();
+    }
+
+    private void DrawNpcColumn()
+    {
+        var gm = this.Gm;
+        ImGui.TextColored(Gold, "PNJ");
+        ImGui.SetNextItemWidth(90);
         ImGui.InputInt("Niveau", ref gm.NewLevel);
         gm.NewLevel = Math.Clamp(gm.NewLevel, 1, 10);
         ImGui.SameLine();
@@ -190,15 +226,13 @@ public sealed partial class MainWindow
         ImGui.SameLine();
         if (ImGui.Button("+ Boss")) this.AddNpc(true);
         Help("Ennemi : seuil Niveau × 3, Niveau dégâts, Niveau × 3 PV.\nBoss : PV = Niveau × 2 × joueurs, dégâts = Niveau + 2.");
-
-        ImGui.Spacing();
-        ImGui.TextColored(Crystal, "Canal des annonces");
-        this.DrawChannelPicker();
         ImGui.Separator();
 
         if (gm.Npcs.Count == 0)
         {
-            ImGui.TextColored(Soft, "Aucun PNJ. Choisis un Niveau puis « + Ennemi » ou « + Boss ».");
+            ImGui.PushStyleColor(ImGuiCol.Text, Soft);
+            ImGui.TextWrapped("Aucun PNJ. Choisis un Niveau puis « + Ennemi » ou « + Boss ».");
+            ImGui.PopStyleColor();
             return;
         }
 
@@ -225,6 +259,114 @@ public sealed partial class MainWindow
         }
 
         if (remove >= 0) gm.Npcs.RemoveAt(remove);
+    }
+
+    private void DrawInitiative()
+    {
+        var gm = this.Gm;
+        gm.InitPlayers ??= [];
+        ImGui.PushID("init");
+        ImGui.TextColored(Gold, "Initiative");
+        ImGui.PushStyleColor(ImGuiCol.Text, Soft);
+        ImGui.TextWrapped("Coche les joueurs qui ont réussi leur jet d'initiative : ils agissent avant les PNJ, les autres après.");
+        ImGui.PopStyleColor();
+
+        if (ImGui.SmallButton("+ Joueur")) gm.InitPlayers.Add(new InitPlayer());
+        ImGui.SameLine();
+        ImGui.BeginDisabled(gm.Party.Count == 0);
+        if (ImGui.SmallButton("+ Fiches importées"))
+        {
+            foreach (var pl in gm.Party)
+            {
+                var name = pl.Sheet.Name.Trim().Length > 0 ? pl.Sheet.Name.Trim() : pl.Owner.Trim();
+                if (name.Length > 0 && !gm.InitPlayers.Exists(p => string.Equals(p.Name.Trim(), name, StringComparison.OrdinalIgnoreCase)))
+                    gm.InitPlayers.Add(new InitPlayer { Name = name });
+            }
+        }
+
+        ImGui.EndDisabled();
+        if (ImGui.IsItemHovered(ImGuiHoveredFlags.AllowWhenDisabled)) ImGui.SetTooltip("Ajoute les personnages de l'onglet Joueurs qui ne sont pas encore dans la liste.");
+        ImGui.SameLine();
+        if (ImGui.SmallButton("Tout décocher"))
+            foreach (var p in gm.InitPlayers) p.Before = false;
+
+        var removePlayer = -1;
+        for (var i = 0; i < gm.InitPlayers.Count; i++)
+        {
+            var p = gm.InitPlayers[i];
+            ImGui.PushID(i);
+            ImGui.Checkbox("##b", ref p.Before);
+            if (ImGui.IsItemHovered()) ImGui.SetTooltip("Coché : agit avant les PNJ.");
+            ImGui.SameLine();
+            ImGui.SetNextItemWidth(Math.Max(80, ImGui.GetContentRegionAvail().X - 30));
+            ImGui.InputTextWithHint("##n", "Nom du joueur", ref p.Name, 60);
+            ImGui.SameLine();
+            if (ImGui.SmallButton("x")) removePlayer = i;
+            ImGui.PopID();
+        }
+
+        if (removePlayer >= 0) gm.InitPlayers.RemoveAt(removePlayer);
+
+        var order = gm.InitiativeOrder();
+        if (order.Count == 0)
+        {
+            ImGui.PushStyleColor(ImGuiCol.Text, Soft);
+            ImGui.TextWrapped("Personne dans l'ordre pour l'instant : ajoute des joueurs ou des PNJ.");
+            ImGui.PopStyleColor();
+        }
+        else
+        {
+            gm.InitCurrent = Math.Clamp(gm.InitCurrent, 0, order.Count - 1);
+            ImGui.Separator();
+            ImGui.TextColored(Crystal, $"Ordre du tour {gm.Round}");
+            Help("Celui qui agit est en surbrillance. Clique sur un nom pour lui donner la main.\nLes PNJ vaincus sortent de l'ordre.");
+            for (var i = 0; i < order.Count; i++)
+            {
+                var e = order[i];
+                var acting = i == gm.InitCurrent;
+                ImGui.PushStyleColor(ImGuiCol.Text, acting ? Gold : e.IsNpc ? Soft : Crystal);
+                if (ImGui.Selectable($"{(acting ? ">>" : "   ")} {e.Name}{(e.IsNpc ? "  (PNJ)" : "")}{(acting ? "  ·  agit" : "")}##o{i}", acting))
+                    gm.InitCurrent = i;
+                ImGui.PopStyleColor();
+            }
+
+            if (ImGui.Button("< Précédent")) gm.InitiativeStep(-1);
+            ImGui.SameLine();
+            if (ImGui.Button("Suivant >")) gm.InitiativeStep(1);
+            if (ImGui.IsItemHovered()) ImGui.SetTooltip("Après le dernier, on repart du premier et le tour avance de 1.");
+            if (ImGui.Button("Annoncer qui agit", new Vector2(-1, 0)))
+            {
+                var acting = gm.ActingLine();
+                this.SendOrConfirm(acting, () => this.Roller.Say(acting));
+            }
+
+            if (ImGui.Button("Rappeler l'ordre d'initiative", new Vector2(-1, 0)))
+            {
+                var line = gm.InitiativeLine();
+                this.SendOrConfirm(line, () => this.Roller.SayLong(line));
+            }
+        }
+
+        ImGui.PopID();
+        ImGui.Spacing();
+    }
+
+    /// <summary>Envoie la description du PNJ s'il y en a une, puis l'annonce de son attaque.</summary>
+    private void AnnounceAttack(Npc n, bool zone)
+    {
+        var line = n.AttackLine(zone);
+        var text = n.DescriptionText(this.Gm.EmoteStyle);
+        if (text.Length == 0)
+        {
+            this.SendOrConfirm(line, () => this.Roller.Say(line));
+            return;
+        }
+
+        this.SendOrConfirm(Preview(text) + "\n" + line, () =>
+        {
+            this.Roller.SayLong(text);
+            this.Roller.Say(line);
+        });
     }
 
     private void AddNpc(bool boss)
@@ -292,20 +434,50 @@ public sealed partial class MainWindow
         if (ImGui.Button($"Soigner {n.DamageInput}")) n.Hp = Math.Min(n.HpMax, n.Hp + n.DamageInput);
 
         // Annonces
-        ImGui.SetNextItemWidth(220);
-        ImGui.InputTextWithHint("##target", "Cible de l'attaque (facultatif)", ref n.Target, 60);
-        if (ImGui.Button("Annoncer son attaque"))
+        ImGui.TextColored(Crystal, "Cible de l'attaque");
+        ImGui.SameLine();
+        ImGui.SetNextItemWidth(200);
+        if (ImGui.BeginCombo("##targetpick", n.Target.Trim().Length > 0 ? n.Target.Trim() : "Personne en particulier"))
         {
-            var line = n.AttackLine(false);
-            this.SendOrConfirm(line, () => this.Roller.Say(line));
+            if (ImGui.Selectable("Personne en particulier", n.Target.Trim().Length == 0)) n.Target = "";
+            var names = gm.PlayerNames();
+            foreach (var name in names)
+                if (ImGui.Selectable(name, string.Equals(name, n.Target.Trim(), StringComparison.OrdinalIgnoreCase))) n.Target = name;
+            if (names.Count == 0) ImGui.TextDisabled("Aucun joueur : ajoute-les dans l'initiative\nou importe leurs fiches.");
+            ImGui.EndCombo();
         }
 
         ImGui.SameLine();
-        if (ImGui.Button("Attaque de zone"))
+        ImGui.SetNextItemWidth(Math.Max(100, ImGui.GetContentRegionAvail().X));
+        ImGui.InputTextWithHint("##target", "ou un nom libre", ref n.Target, 60);
+        n.AttackText ??= "";
+        ImGui.InputTextMultiline("##atktext", ref n.AttackText, 1000, new Vector2(-1, 48));
+        if (ImGui.IsItemHovered()) ImGui.SetTooltip("Description facultative : ce que fait le PNJ, comment il frappe…\nElle est envoyée juste avant l'annonce de l'attaque.\nÉcris {cible} pour y mettre le nom de la cible choisie au-dessus.");
+        if (ImGui.SmallButton("+ {cible}"))
+            n.AttackText = n.AttackText.Length == 0 || n.AttackText.EndsWith(' ') || n.AttackText.EndsWith('\n') ? n.AttackText + Npc.TargetTag : n.AttackText + " " + Npc.TargetTag;
+        if (ImGui.IsItemHovered()) ImGui.SetTooltip("Ajoute la balise {cible} à la fin du texte.\nElle est remplacée par la cible de l'attaque, ou par « sa cible » si personne n'est choisi.");
+        ImGui.SameLine();
+        var hasText = n.AttackText.Trim().Length > 0;
+        if (!hasText) ImGui.TextColored(Soft, "Description facultative, envoyée avant l'attaque.");
+        else
         {
-            var line = n.AttackLine(true);
-            this.SendOrConfirm(line, () => this.Roller.Say(line));
+            ImGui.NewLine();
+            ImGui.PushStyleColor(ImGuiCol.Text, Gold);
+            ImGui.TextWrapped(n.DescriptionText(gm.EmoteStyle));
+            ImGui.PopStyleColor();
+            if (ImGui.SmallButton("Envoyer la description seule"))
+            {
+                var text = n.DescriptionText(this.Gm.EmoteStyle);
+                this.SendOrConfirm(Preview(text), () => this.Roller.SayLong(text));
+            }
+
+            ImGui.SameLine();
+            if (ImGui.SmallButton("Vider")) n.AttackText = "";
         }
+
+        if (ImGui.Button("Annoncer son attaque")) this.AnnounceAttack(n, false);
+        ImGui.SameLine();
+        if (ImGui.Button("Attaque de zone")) this.AnnounceAttack(n, true);
 
         ImGui.SameLine();
         if (ImGui.Button("Annoncer son Niveau"))

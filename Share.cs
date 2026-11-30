@@ -24,8 +24,6 @@ public class PlayerSheet
 public static partial class ShareCode
 {
     private const string Prefix = "AEG1:";
-    /// <summary>Préfixe d'avant le changement de nom du jeu : encore accepté à l'import, même format.</summary>
-    private const string LegacyPrefix = "GVC1:";
     private const int MaxDecodedBytes = 200_000;
 
     private static readonly JsonSerializerOptions Json = new()
@@ -59,7 +57,6 @@ public static partial class ShareCode
         error = "";
         code = (code ?? "").Trim().Trim('`').Trim();
         var at = code.IndexOf(Prefix, StringComparison.Ordinal);
-        if (at < 0) at = code.IndexOf(LegacyPrefix, StringComparison.Ordinal);
         if (at < 0)
         {
             error = "Le presse-papiers ne contient pas de code de fiche (il commence par AEG1:).";

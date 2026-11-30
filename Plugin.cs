@@ -30,7 +30,14 @@ public sealed class Plugin : IDalamudPlugin
     {
         this.Config = PluginInterface.GetPluginConfig() as Configuration ?? new Configuration();
         if (this.Config.Characters.Count == 0) this.Config.Characters.AddRange(Samples.Create());
-        foreach (var c in this.Config.Characters) c.Clamp();
+        var repaired = false;
+        foreach (var c in this.Config.Characters)
+        {
+            repaired |= c.RemoveDuplicates();
+            c.Clamp();
+        }
+
+        if (repaired) this.Config.Save();
         this.Config.Gm ??= new GmState();
         this.Config.Gm.Party ??= [];
         this.Config.Gm.Party.RemoveAll(x => x?.Sheet == null);

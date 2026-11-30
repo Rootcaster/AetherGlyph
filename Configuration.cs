@@ -37,6 +37,9 @@ public class Configuration : IPluginConfiguration
     public bool RememberRole;
     public GmState Gm = new();
 
+    // Jamais enregistrée : sinon, à chaque chargement, la copie écrite dans le fichier était rajoutée
+    // à la fiche active, et ses compétences et facilités doublaient.
+    [Newtonsoft.Json.JsonIgnore]
     public Character ActiveCharacter
     {
         get
