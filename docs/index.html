@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>AetherGlyph</title>
+<meta name="description" content="AetherGlyph, un jeu de rôle de fan gratuit pour FINAL FANTASY XIV, qui se joue en jeu avec /random.">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/fonts.css">
+<style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
+<style>
+/* Mise en page : un livre en une colonne, chapitres numérotés ouverts par une vignette, encadrés « Exemple » et « Pourquoi » en marge du texte. Papier givré, encre nuit, cristal d'éther en accent, laiton pour les ornements. */
+:root{
+  --paper:#EDF1F5; --page:#F8FAFC; --ink:#17212E; --soft:#4A5869; --rule:#C9D3DD;
+  --crystal:#1F7391; --crystal-soft:#D6E8EF; --brass:#96732A; --brass-soft:#F1E7CF;
+  --display:"Marcellus","Palatino Linotype",Georgia,serif;
+  --body:"Source Serif 4",Georgia,"Times New Roman",serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --paper:#0F161F; --page:#161F2A; --ink:#E4EAF0; --soft:#9DACBB; --rule:#2E3B4A;
+  --crystal:#6FC3DD; --crystal-soft:#1B3442; --brass:#D4B36A; --brass-soft:#2E2817; color-scheme:dark } }
+:root[data-theme="dark"]{
+  --paper:#0F161F; --page:#161F2A; --ink:#E4EAF0; --soft:#9DACBB; --rule:#2E3B4A;
+  --crystal:#6FC3DD; --crystal-soft:#1B3442; --brass:#D4B36A; --brass-soft:#2E2817; color-scheme:dark }
+
+*{box-sizing:border-box}
+body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.6;padding-block:20px 64px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+main{max-width:900px;margin:0 auto;display:flex;flex-direction:column;gap:28px}
+h1,h2,h3{font-family:var(--display);font-weight:400;margin:0;line-height:1.15;text-wrap:balance}
+h1{font-size:clamp(2.4rem,9vw,4rem);letter-spacing:.02em}
+h2{font-size:1.6rem} h3{font-size:1.25rem}
+p{margin:0;max-width:62ch}
+code{font-family:var(--mono);font-size:.88em;background:var(--crystal-soft);padding:.1em .4em;border-radius:3px;white-space:nowrap}
+.eyebrow{font-family:var(--mono);font-size:.72rem;letter-spacing:.16em;text-transform:uppercase;color:var(--brass)}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) 220px;gap:24px;align-items:center;background:var(--page);border:1px solid var(--rule);padding:clamp(20px,5vw,44px)}
+.hero>div{display:flex;flex-direction:column;gap:14px;min-width:0}
+.hero svg{width:100%;height:auto}
+.lead{font-size:1.15rem;color:var(--soft)}
+.cta{display:flex;gap:10px;flex-wrap:wrap}
+.btn{font-family:var(--body);font-weight:600;text-decoration:none;padding:10px 18px;border-radius:3px;border:1px solid var(--crystal);color:var(--crystal);background:var(--page)}
+.btn.primary{background:var(--crystal);color:var(--page)}
+.btn:focus-visible,.card:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
+.card{background:var(--page);border:1px solid var(--rule);padding:18px;display:flex;flex-direction:column;gap:8px;text-decoration:none;color:var(--ink);min-width:0}
+.card:hover{border-color:var(--crystal)}
+.card p{font-size:.95rem;color:var(--soft)}
+.card .go{font-family:var(--mono);font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;color:var(--crystal);margin-top:auto}
+.how{background:var(--page);border:1px solid var(--rule);padding:clamp(18px,4vw,32px);display:flex;flex-direction:column;gap:14px}
+.how ol{margin:0;padding-left:1.3em;display:flex;flex-direction:column;gap:8px;max-width:65ch}
+.phrase{font-family:var(--display);font-size:clamp(1.15rem,3.6vw,1.5rem);border-left:3px solid var(--crystal);background:var(--crystal-soft);padding:12px 16px}
+.legal{display:flex;flex-direction:column;gap:10px;font-size:.85rem;color:var(--soft)}
+.legal h3{font-size:1rem;color:var(--ink);margin-top:6px}
+.legal p{max-width:none}
+@media (max-width:640px){.hero{grid-template-columns:minmax(0,1fr)}.hero svg{max-width:160px}}
+.st{stroke:var(--ink);fill:none;stroke-width:1.5}.fc{fill:var(--crystal)}.fs{fill:var(--crystal-soft)}.fp{fill:var(--page)}
+svg text{font-family:var(--mono);fill:var(--ink)}
+
+.site{margin:0 auto 18px;display:flex;gap:6px 18px;flex-wrap:wrap;align-items:baseline;font-family:var(--mono);font-size:.76rem;letter-spacing:.08em;text-transform:uppercase}
+.site a{color:var(--soft);text-decoration:none;padding:4px 0;border-bottom:1px solid transparent}
+.site a:hover,.site a:focus-visible{color:var(--ink);border-bottom-color:var(--ink);outline:none}
+.site a[aria-current]{color:var(--ink);border-bottom-color:var(--crystal)}
+.site .brand{font-family:var(--display);font-size:1.15rem;letter-spacing:.02em;text-transform:none;color:var(--ink);margin-right:auto}
+</style>
+</head>
+<body>
+<nav class="site" aria-label="Site" style="max-width:900px"><a class="brand" href="index.html">AetherGlyph</a><a href="regles.html">Règles</a><a href="forge.html">Forge</a><a href="discord.html">Kit Discord</a><a data-plugin hidden href="#" rel="noopener">Plugin</a></nav>
+<main>
+<section class="hero">
+  <div>
+    <span class="eyebrow">Jeu de rôle de fan pour FF14 · gratuit</span>
+    <h1>AetherGlyph</h1>
+    <p class="lead">Un jeu de rôle qui se joue directement en jeu, dans le chat, avec la commande <code>/random</code>. Pas de dés, pas de table virtuelle, pas de calcul après le jet.</p>
+    <div class="cta"><a class="btn primary" href="forge.html">Créer un personnage</a><a class="btn" href="regles.html">Lire les règles</a></div>
+  </div>
+  <svg viewBox="0 0 240 200" role="img" aria-label="Un cristal d'éther au-dessus d'un dé à vingt faces">
+    <polygon class="fs st" points="120,10 150,60 135,120 105,120 90,60"/>
+    <polygon class="fc" points="120,10 150,60 120,70"/><polygon class="fc" opacity=".45" points="120,70 135,120 105,120"/>
+    <line class="st" x1="120" y1="10" x2="120" y2="120"/><line class="st" x1="90" y1="60" x2="150" y2="60"/>
+    <polygon class="fp st" points="120,118 168,145 168,178 120,196 72,178 72,145"/>
+    <polygon class="fs st" points="120,134 150,172 90,172"/>
+    <line class="st" x1="120" y1="118" x2="120" y2="134"/><line class="st" x1="168" y1="145" x2="150" y2="172"/><line class="st" x1="72" y1="145" x2="90" y2="172"/><line class="st" x1="120" y1="196" x2="150" y2="172"/><line class="st" x1="120" y1="196" x2="90" y2="172"/><line class="st" x1="72" y1="145" x2="120" y2="134"/><line class="st" x1="168" y1="145" x2="120" y2="134"/>
+    <text x="120" y="164" text-anchor="middle" style="font-size:15px">20</text>
+  </svg>
+</section>
+
+<section class="how">
+  <span class="eyebrow">Le principe</span>
+  <h2>Un personnage tient en une phrase</h2>
+  <p class="phrase">« Je suis une Arcaniste Ingénieuse qui commande un familier. »</p>
+  <ol>
+    <li><b>Un seul jet.</b> Le MJ annonce une Difficulté. Tu réussis si ton <code>/random 20</code> atteint Difficulté × 3.</li>
+    <li><b>Le MJ ne lance jamais.</b> Quand un ennemi t'attaque, c'est toi qui lances ta défense.</li>
+    <li><b>Trois Réserves</b> : Puissance, Célérité, Éther. Ce sont à la fois tes points de vie et ton carburant.</li>
+    <li><b>Voie, Tempérament, Vocation.</b> Quatre Voies, vingt Tempéraments et quarante-six Vocations à combiner, ou une Vocation composée sur mesure.</li>
+  </ol>
+</section>
+
+<section class="grid">
+  <a class="card" href="regles.html"><h3>Livre de règles</h3><p>Les règles complètes en onze chapitres, illustrées, avec une recherche intégrée et un coin du MJ.</p><span class="go">Ouvrir le livre</span></a>
+  <a class="card" href="forge.html"><h3>Forge des Archétypes</h3><p>Crée ton personnage en six étapes. La fiche sort prête à coller dans Discord.</p><span class="go">Ouvrir la Forge</span></a>
+  <a class="card" href="discord.html"><h3>Kit Discord</h3><p>Le livre découpé en posts de forum, chaque message sous la limite de Discord, à copier d'un clic.</p><span class="go">Ouvrir le kit</span></a>
+  <a class="card" data-plugin hidden href="#" rel="noopener"><h3>Plugin en jeu</h3><p>L'outil compagnon pour jouer à AetherGlyph dans FF14. Outil tiers non officiel, à utiliser à tes risques.</p><span class="go">Voir le plugin</span></a>
+</section>
+
+<section class="legal">
+  <span class="eyebrow">Mentions légales</span>
+
+  
+  <p>AetherGlyph est une création de fan, gratuite et non officielle. Elle n'est pas à vendre et ne reproduit aucune illustration ni aucun texte officiel.</p>
+  <h3>Cypher System</h3>
+  <p lang="en">Compatible with the Cypher System.</p>
+  <p lang="en">This product is an independent production and is not affiliated with Monte Cook Games, LLC. It is published under the Cypher System Open License, found at http://csol.montecookgames.com.</p>
+  <p lang="en">CYPHER SYSTEM and its logo are trademarks of Monte Cook Games, LLC in the U.S.A. and other countries. All Monte Cook Games characters and character names, and the distinctive likenesses thereof, are trademarks of Monte Cook Games, LLC.</p>
+  <h3>FINAL FANTASY XIV</h3>
+  <p>Ce site n'a aucun lien avec Square Enix et n'est ni approuvé ni soutenu par elle. FINAL FANTASY XIV © SQUARE ENIX. FINAL FANTASY, FINAL FANTASY XIV et Éorzéa sont des marques de Square Enix. Les noms de jobs, de peuples, de lieux et de créatures tirés du jeu restent sa propriété.</p>
+  <h3>Conversion assistée par IA</h3>
+  <p>La conversion du Cypher System vers l'univers de FINAL FANTASY XIV a été réalisée avec l'aide de Claude, un assistant IA d'Anthropic : rédaction des règles, liste des Vocations, illustrations schématiques et équilibrage par simulation de combats.</p>
+
+  <p>Ce site ne dépose aucun cookie et ne collecte aucune donnée. Le brouillon de la Forge reste dans ton navigateur.</p>
+</section>
+</main>
+<script src="assets/site.js"></script>
+</body>
+</html>

@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <!-- Icône d'AetherGlyph : un cristal d'éther gravé d'un glyphe, dans un dé à vingt faces. -->
+  <defs>
+    <radialGradient id="fond" cx="50%" cy="46%" r="70%">
+      <stop offset="0" stop-color="#1F3B4D"/>
+      <stop offset="0.55" stop-color="#121C28"/>
+      <stop offset="1" stop-color="#0A0F16"/>
+    </radialGradient>
+    <radialGradient id="halo" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#7FD9F2" stop-opacity="0.55"/>
+      <stop offset="1" stop-color="#7FD9F2" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="clair" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#D9F6FF"/>
+      <stop offset="1" stop-color="#6FC3DD"/>
+    </linearGradient>
+    <linearGradient id="sombre" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3FA3C4"/>
+      <stop offset="1" stop-color="#17586F"/>
+    </linearGradient>
+    <linearGradient id="laiton" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#F0D896"/>
+      <stop offset="1" stop-color="#A9812F"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="512" height="512" rx="104" fill="url(#fond)"/>
+
+  <!-- Dé à vingt faces -->
+  <g fill="none" stroke="url(#laiton)" stroke-linejoin="round" stroke-linecap="round">
+    <polygon points="256,58 430,158 430,358 256,458 82,358 82,158" stroke-width="16"/>
+    <g stroke-width="6" opacity="0.5">
+      <polygon points="256,150 386,356 126,356"/>
+      <line x1="256" y1="58" x2="256" y2="150"/>
+      <line x1="430" y1="158" x2="386" y2="356"/>
+      <line x1="82" y1="158" x2="126" y2="356"/>
+      <line x1="256" y1="458" x2="386" y2="356"/>
+      <line x1="256" y1="458" x2="126" y2="356"/>
+      <line x1="82" y1="158" x2="256" y2="150"/>
+      <line x1="430" y1="158" x2="256" y2="150"/>
+    </g>
+  </g>
+
+  <circle cx="256" cy="262" r="170" fill="url(#halo)"/>
+
+  <!-- Cristal d'éther -->
+  <g stroke="#0A0F16" stroke-width="5" stroke-linejoin="round">
+    <polygon points="256,104 322,214 256,236" fill="url(#sombre)"/>
+    <polygon points="256,104 190,214 256,236" fill="url(#clair)"/>
+    <polygon points="190,214 256,236 256,420 224,392" fill="#8FDDF4"/>
+    <polygon points="322,214 256,236 256,420 288,392" fill="url(#sombre)"/>
+  </g>
+
+  <!-- Glyphe gravé -->
+  <g fill="none" stroke="#0A0F16" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" opacity="0.85">
+    <path d="M256 262 L256 356"/>
+    <path d="M236 290 L256 270 L276 290"/>
+    <path d="M238 334 L274 334"/>
+  </g>
+  <path d="M214 214 L246 150" stroke="#FFFFFF" stroke-width="7" stroke-linecap="round" opacity="0.7" fill="none"/>
+</svg>

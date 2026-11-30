@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Page introuvable · AetherGlyph</title>
+<meta name="description" content="Page introuvable.">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/fonts.css">
+<style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
+<style>
+/* Mise en page : un livre en une colonne, chapitres numérotés ouverts par une vignette, encadrés « Exemple » et « Pourquoi » en marge du texte. Papier givré, encre nuit, cristal d'éther en accent, laiton pour les ornements. */
+:root{
+  --paper:#EDF1F5; --page:#F8FAFC; --ink:#17212E; --soft:#4A5869; --rule:#C9D3DD;
+  --crystal:#1F7391; --crystal-soft:#D6E8EF; --brass:#96732A; --brass-soft:#F1E7CF;
+  --display:"Marcellus","Palatino Linotype",Georgia,serif;
+  --body:"Source Serif 4",Georgia,"Times New Roman",serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --paper:#0F161F; --page:#161F2A; --ink:#E4EAF0; --soft:#9DACBB; --rule:#2E3B4A;
+  --crystal:#6FC3DD; --crystal-soft:#1B3442; --brass:#D4B36A; --brass-soft:#2E2817; color-scheme:dark } }
+:root[data-theme="dark"]{
+  --paper:#0F161F; --page:#161F2A; --ink:#E4EAF0; --soft:#9DACBB; --rule:#2E3B4A;
+  --crystal:#6FC3DD; --crystal-soft:#1B3442; --brass:#D4B36A; --brass-soft:#2E2817; color-scheme:dark }
+
+*{box-sizing:border-box}
+body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.6;padding-block:20px 64px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+main{max-width:900px;margin:0 auto;display:flex;flex-direction:column;gap:28px}
+h1,h2,h3{font-family:var(--display);font-weight:400;margin:0;line-height:1.15;text-wrap:balance}
+h1{font-size:clamp(2.4rem,9vw,4rem);letter-spacing:.02em}
+h2{font-size:1.6rem} h3{font-size:1.25rem}
+p{margin:0;max-width:62ch}
+code{font-family:var(--mono);font-size:.88em;background:var(--crystal-soft);padding:.1em .4em;border-radius:3px;white-space:nowrap}
+.eyebrow{font-family:var(--mono);font-size:.72rem;letter-spacing:.16em;text-transform:uppercase;color:var(--brass)}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) 220px;gap:24px;align-items:center;background:var(--page);border:1px solid var(--rule);padding:clamp(20px,5vw,44px)}
+.hero>div{display:flex;flex-direction:column;gap:14px;min-width:0}
+.hero svg{width:100%;height:auto}
+.lead{font-size:1.15rem;color:var(--soft)}
+.cta{display:flex;gap:10px;flex-wrap:wrap}
+.btn{font-family:var(--body);font-weight:600;text-decoration:none;padding:10px 18px;border-radius:3px;border:1px solid var(--crystal);color:var(--crystal);background:var(--page)}
+.btn.primary{background:var(--crystal);color:var(--page)}
+.btn:focus-visible,.card:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
+.card{background:var(--page);border:1px solid var(--rule);padding:18px;display:flex;flex-direction:column;gap:8px;text-decoration:none;color:var(--ink);min-width:0}
+.card:hover{border-color:var(--crystal)}
+.card p{font-size:.95rem;color:var(--soft)}
+.card .go{font-family:var(--mono);font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;color:var(--crystal);margin-top:auto}
+.how{background:var(--page);border:1px solid var(--rule);padding:clamp(18px,4vw,32px);display:flex;flex-direction:column;gap:14px}
+.how ol{margin:0;padding-left:1.3em;display:flex;flex-direction:column;gap:8px;max-width:65ch}
+.phrase{font-family:var(--display);font-size:clamp(1.15rem,3.6vw,1.5rem);border-left:3px solid var(--crystal);background:var(--crystal-soft);padding:12px 16px}
+.legal{display:flex;flex-direction:column;gap:10px;font-size:.85rem;color:var(--soft)}
+.legal h3{font-size:1rem;color:var(--ink);margin-top:6px}
+.legal p{max-width:none}
+@media (max-width:640px){.hero{grid-template-columns:minmax(0,1fr)}.hero svg{max-width:160px}}
+.st{stroke:var(--ink);fill:none;stroke-width:1.5}.fc{fill:var(--crystal)}.fs{fill:var(--crystal-soft)}.fp{fill:var(--page)}
+svg text{font-family:var(--mono);fill:var(--ink)}
+
+.site{margin:0 auto 18px;display:flex;gap:6px 18px;flex-wrap:wrap;align-items:baseline;font-family:var(--mono);font-size:.76rem;letter-spacing:.08em;text-transform:uppercase}
+.site a{color:var(--soft);text-decoration:none;padding:4px 0;border-bottom:1px solid transparent}
+.site a:hover,.site a:focus-visible{color:var(--ink);border-bottom-color:var(--ink);outline:none}
+.site a[aria-current]{color:var(--ink);border-bottom-color:var(--crystal)}
+.site .brand{font-family:var(--display);font-size:1.15rem;letter-spacing:.02em;text-transform:none;color:var(--ink);margin-right:auto}
+</style>
+</head>
+<body>
+<nav class="site" aria-label="Site" style="max-width:900px"><a class="brand" href="index.html">AetherGlyph</a><a href="regles.html">Règles</a><a href="forge.html">Forge</a><a href="discord.html">Kit Discord</a><a data-plugin hidden href="#" rel="noopener">Plugin</a></nav>
+<main><section class="how"><span class="eyebrow">Erreur 404</span><h2>Cette page n'existe pas</h2><p>Le lien est peut-être ancien.</p><div class="cta"><a class="btn primary" href="index.html">Retour à l'accueil</a></div></section></main>
+<script src="assets/site.js"></script>
+</body>
+</html>

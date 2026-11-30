@@ -1,0 +1,334 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Forge des Archétypes · AetherGlyph</title>
+<meta name="description" content="Crée ton personnage AetherGlyph en six étapes et copie sa fiche prête à coller dans Discord.">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/fonts.css">
+<style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
+<style>
+/* Mise en page : un assistant en six étapes. La phrase du personnage reste en haut et se remplit à chaque choix ; chaque étape est une grille de cartes à cliquer ; la fiche Discord arrive à la fin. Jetons communs au livre de règles. */
+:root{
+  --paper:#EDF1F5; --page:#F8FAFC; --ink:#17212E; --soft:#4A5869; --rule:#C9D3DD;
+  --crystal:#1F7391; --crystal-soft:#D6E8EF; --brass:#96732A; --brass-soft:#F1E7CF; --warn:#A2401F; --on-crystal:#FFFFFF;
+  --display:"Marcellus","Palatino Linotype",Georgia,serif;
+  --body:"Source Serif 4",Georgia,serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --paper:#0F161F; --page:#161F2A; --ink:#E4EAF0; --soft:#9DACBB; --rule:#2E3B4A;
+  --crystal:#6FC3DD; --crystal-soft:#1B3442; --brass:#D4B36A; --brass-soft:#2E2817; --warn:#F09A78; --on-crystal:#0F161F; color-scheme:dark } }
+:root[data-theme="dark"]{
+  --paper:#0F161F; --page:#161F2A; --ink:#E4EAF0; --soft:#9DACBB; --rule:#2E3B4A;
+  --crystal:#6FC3DD; --crystal-soft:#1B3442; --brass:#D4B36A; --brass-soft:#2E2817; --warn:#F09A78; --on-crystal:#0F161F; color-scheme:dark }
+*{box-sizing:border-box}
+body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.5;
+  padding-block:20px 56px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1100px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
+h1{font-family:var(--display);font-weight:400;font-size:clamp(1.7rem,6vw,2.4rem);margin:0;line-height:1.1}
+h2{font-family:var(--display);font-weight:400;font-size:1.5rem;margin:0;text-wrap:balance}
+h3{font-family:var(--display);font-weight:400;font-size:1.1rem;margin:0}
+p{margin:0}
+.top{display:flex;gap:12px;align-items:flex-end;justify-content:space-between;flex-wrap:wrap}
+.top p{color:var(--soft);max-width:52ch}
+button,input,select,textarea{font:inherit;color:var(--ink)}
+button{cursor:pointer;border-radius:3px;border:1px solid var(--rule);background:var(--page);padding:8px 14px}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--crystal);outline-offset:2px}
+button:disabled{opacity:.45;cursor:default}
+button.primary{background:var(--crystal);border-color:var(--crystal);color:var(--on-crystal);font-weight:600}
+button.ghost{border-color:var(--crystal);color:var(--crystal)}
+.sentence{background:var(--page);border:1px solid var(--rule);padding:14px 16px;font-family:var(--display);font-size:clamp(1.1rem,3.6vw,1.45rem);line-height:1.7;position:sticky;top:env(safe-area-inset-top,0px);z-index:5}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--paper)}
+.slot{font:inherit;padding:0 8px;border:1px dashed var(--soft);color:var(--soft);background:transparent;border-radius:3px}
+.slot.full{border:1px solid var(--crystal);background:var(--crystal-soft);color:var(--ink)}
+.mini{font-family:var(--mono);font-size:.78rem;line-height:1.5;color:var(--soft);font-variant-numeric:tabular-nums;border-top:1px solid var(--rule);margin-top:8px;padding-top:6px}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:18px;align-items:start}
+.aside{background:var(--page);border:1px solid var(--rule);padding:14px;display:flex;flex-direction:column;gap:8px;position:sticky;top:calc(env(safe-area-inset-top,0px) + 118px);min-width:0;font-size:.9rem}
+.aside .srow{display:flex;flex-direction:column;gap:2px;border-top:1px solid var(--rule);padding-top:8px}
+.aside .k{font-family:var(--mono);font-size:.66rem;letter-spacing:.1em;text-transform:uppercase;color:var(--brass)}
+.aside small{color:var(--soft);font-size:.82rem}
+.aside .todo{color:var(--warn)}
+@media (max-width:880px){.cols{grid-template-columns:minmax(0,1fr)}.aside{position:static}}
+.steps{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px}
+.steps button{flex:none;font-family:var(--mono);font-size:.74rem;letter-spacing:.06em;text-transform:uppercase;padding:6px 10px;color:var(--soft)}
+.steps button.done{color:var(--ink);border-color:var(--brass)}
+.steps button.cur{background:var(--ink);border-color:var(--ink);color:var(--page)}
+.panel{background:var(--page);border:1px solid var(--rule);padding:clamp(14px,3.5vw,24px);display:flex;flex-direction:column;gap:14px;min-width:0}
+.lead{color:var(--soft);max-width:65ch}
+.eyebrow{font-family:var(--mono);font-size:.7rem;letter-spacing:.14em;text-transform:uppercase;color:var(--brass)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
+.grid.small{grid-template-columns:repeat(auto-fill,minmax(160px,1fr))}
+.card{text-align:left;display:flex;flex-direction:column;gap:6px;padding:12px;background:var(--paper);min-width:0}
+.card.sel{border-color:var(--crystal);background:var(--crystal-soft);box-shadow:inset 0 0 0 1px var(--crystal)}
+.card .n{font-family:var(--display);font-size:1.12rem;line-height:1.2}
+.card .d{font-size:.88rem;color:var(--soft)}
+.card .k{font-family:var(--mono);font-size:.66rem;letter-spacing:.1em;text-transform:uppercase;color:var(--brass)}
+.card .fx{font-size:.88rem}
+.card .pick{font-family:var(--mono);font-size:.68rem;letter-spacing:.1em;text-transform:uppercase;color:var(--crystal)}
+.bars{display:grid;grid-template-columns:auto 1fr auto;gap:3px 8px;align-items:center;font-size:.8rem;font-variant-numeric:tabular-nums}
+.bar{height:7px;background:var(--rule);border-radius:2px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--crystal)}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+#vlist{display:flex;flex-direction:column;gap:12px}
+.tabs button.cur{background:var(--ink);border-color:var(--ink);color:var(--page)}
+.note{background:var(--brass-soft);padding:10px 12px;font-size:.9rem}
+.note b{font-family:var(--mono);font-size:.68rem;letter-spacing:.1em;text-transform:uppercase;font-weight:500;display:block}
+.pools{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.pool{border:1px solid var(--rule);padding:12px 8px;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;background:var(--paper)}
+.pool .v{font-family:var(--display);font-size:2.2rem;line-height:1;font-variant-numeric:tabular-nums}
+.pool .m{font-size:.78rem;color:var(--soft)}
+.pool .pm{display:flex;gap:6px}
+.pool .pm button{width:38px;padding:4px 0;font-size:1.1rem;border-color:var(--crystal);color:var(--crystal)}
+.left{font-family:var(--mono);font-size:.85rem}
+.left.ok{color:var(--crystal)} .left.todo{color:var(--warn)}
+label{display:flex;flex-direction:column;gap:4px;font-size:.9rem;font-weight:600;min-width:0}
+input[type=text],select,textarea{font-weight:400;background:var(--paper);border:1px solid var(--rule);padding:8px 10px;border-radius:3px;width:100%;min-width:0}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button.sel{border-color:var(--crystal);background:var(--crystal-soft);box-shadow:inset 0 0 0 1px var(--crystal)}
+.warn{color:var(--warn);font-size:.88rem}
+.navrow{display:flex;gap:10px;justify-content:space-between;align-items:center;flex-wrap:wrap}
+#sheet{font-family:var(--mono);font-size:.78rem;line-height:1.5;min-height:360px;resize:vertical;white-space:pre-wrap}
+.barrow{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+#count{font-family:var(--mono);font-size:.8rem;color:var(--soft)}
+#status{font-size:.9rem;color:var(--crystal)}
+.todo-list{margin:0;padding-left:1.2em;color:var(--warn);font-size:.9rem}
+.legal{font-size:.8rem;color:var(--soft)}
+details summary{cursor:pointer;font-size:.9rem;color:var(--crystal)}
+details ul{margin:6px 0 0;padding-left:1.2em;font-size:.88rem;display:flex;flex-direction:column;gap:3px}
+
+.site{margin:0 auto 18px;display:flex;gap:6px 18px;flex-wrap:wrap;align-items:baseline;font-family:var(--mono);font-size:.76rem;letter-spacing:.08em;text-transform:uppercase}
+.site a{color:var(--soft);text-decoration:none;padding:4px 0;border-bottom:1px solid transparent}
+.site a:hover,.site a:focus-visible{color:var(--ink);border-bottom-color:var(--ink);outline:none}
+.site a[aria-current]{color:var(--ink);border-bottom-color:var(--crystal)}
+.site .brand{font-family:var(--display);font-size:1.15rem;letter-spacing:.02em;text-transform:none;color:var(--ink);margin-right:auto}
+</style>
+</head>
+<body>
+<nav class="site" aria-label="Site" style="max-width:1100px"><a class="brand" href="index.html">AetherGlyph</a><a href="regles.html">Règles</a><a href="forge.html" aria-current="page">Forge</a><a href="discord.html">Kit Discord</a><a data-plugin hidden href="#" rel="noopener">Plugin</a></nav>
+<div class="wrap">
+  <div class="top">
+    <div>
+      <h1>Forge des Archétypes</h1>
+      <p>Crée ton personnage pour AetherGlyph en six étapes. Chaque choix complète la phrase ci-dessous.</p>
+    </div>
+    <button type="button" class="ghost" id="randall">Personnage au hasard</button>
+  </div>
+  <div class="sentence"><div id="sentence" aria-live="polite"></div><div class="mini" id="mini"></div></div>
+  <nav class="steps" id="steps" aria-label="Étapes"></nav>
+  <div class="cols"><section class="panel" id="panel"></section><aside class="aside" id="aside" aria-label="Résumé du personnage"></aside></div>
+  <div class="navrow">
+    <button type="button" id="back">Retour</button>
+    <button type="button" class="primary" id="next">Continuer</button>
+  </div>
+  <p class="legal">AetherGlyph est une création de fan gratuite et non officielle, sans lien avec Square Enix ni Monte Cook Games. <span lang="en">Compatible with the Cypher System. Published under the Cypher System Open License, found at http://csol.montecookgames.com. CYPHER SYSTEM and its logo are trademarks of Monte Cook Games, LLC in the U.S.A. and other countries.</span> FINAL FANTASY XIV © SQUARE ENIX. Conversion vers l'univers de FINAL FANTASY XIV réalisée avec l'aide de Claude, un assistant IA d'Anthropic.</p>
+</div>
+
+<script>
+const G=[{"k": "ligne", "n": "En première ligne", "r": "Puissance", "ra": "la Puissance", "d": "Tu attires les coups et tu protèges le groupe.", "tech": [[1, "Provocation", "1 Puissance", "un ennemi proche doit t'attaquer à son prochain tour. Ne prend pas ton action."], [2, "Rempart", "2 Puissance", "jusqu'à ton prochain tour, les défenses des alliés proches sont facilitées d'un cran."], [4, "Couverture", "2 Puissance", "hors de ton tour, prends à ta place un coup qui vient de toucher un allié proche."], [6, "Invulnérabilité", "6 Puissance, une fois par scène", "tu ignores tous les dégâts jusqu'à ton prochain tour."]], "v": [["se dresse en rempart", "Intervention", "Rempart de groupe", "Paladin"], ["se nourrit du combat", "Regain", "Coup imparable", "Guerrier"], ["fait de l'ombre un bouclier", "Écran", "Dernier souffle", "Chevalier noir"], ["frappe à la poudre", "Charges", "Recharge", "Pistosabreur"], ["ne recule jamais", "Dos au mur", "Inébranlable", null], ["a juré de protéger quelqu'un", "Serment", "Sacrifice", null], ["lève des murs", "Muraille", "Forteresse", null], ["rend coup pour coup", "Riposte", "Représailles", null], ["fait corps avec la pierre", "Peau de pierre", "Statue", null]]}, {"k": "chevet", "n": "Au chevet des autres", "r": "Éther", "ra": "l'Éther", "d": "Tu rends des points et tu relèves tes alliés.", "tech": [[1, "Soin", "2 Éther", "jet d'Éther Difficulté 2. Un allié proche récupère /random 6 points. Chaque Soin déjà reçu par cet allié depuis sa dernière nuit ajoute 1 à la Difficulté."], [2, "Guérison", "2 Éther", "retire un état néfaste d'un allié (poison, entrave, cécité, sommeil)."], [4, "Soin de zone", "5 Éther, une fois par scène", "jet d'Éther Difficulté 3. Chaque allié proche récupère /random 6 points, un seul tirage pour tous."], [6, "Vie", "6 Éther, une fois par scène", "relève un allié À terre ou Hors-jeu, qui récupère /random 6 + ton Rang points."]], "v": [["veille sur les siens", "Soin renforcé", "Grand soin", "Mage blanc"], ["commande un esprit gardien", "Compagnon protecteur", "Bouclier de groupe", "Érudit"], ["lit le destin", "Tirage", "Main du destin", "Astromancien"], ["soigne en frappant", "Soin protecteur", "Onde de soin", "Sage"], ["brasse des remèdes", "Fioles", "Panacée", null], ["partage sa propre vie", "Transfusion", "Lien vital", null], ["prie pour les siens", "Bénédiction", "Miracle", null], ["chante pour apaiser", "Berceuse", "Hymne", null], ["lit les corps", "Diagnostic", "Chirurgie de guerre", null]]}, {"k": "melee", "n": "Au corps à corps", "r": "Puissance", "ra": "la Puissance", "d": "Tu frappes fort au contact.", "tech": [[1, "Combo", "", "+2 dégâts si tu attaques la même cible qu'à ton tour précédent."], [2, "Ruée", "1 Célérité", "traverse le champ de bataille et attaque dans le même tour."], [4, "Mise à mort", "3 Puissance", "+5 dégâts contre une cible mal en point (moitié des PV ou moins)."], [6, "Déchaînement", "5 Puissance, une fois par scène", "deux attaques ce tour, deux jets séparés."]], "v": [["n'a besoin d'aucune arme", "Arme légère experte", "Coup puissant", "Moine"], ["fond du ciel", "Bond", "Perce-armure", "Chevalier dragon"], ["frappe depuis l'ombre", "Opportuniste", "Ouverture", "Ninja"], ["attend l'instant parfait", "Élan", "Parade parfaite", "Samouraï"], ["moissonne les âmes", "Surcharge", "Frappe vampirique", "Faucheur"], ["manie deux lames", "Coup du sort", "Frappe assurée", "Rôdeur vipère"], ["entre en rage", "Rage", "Furie", null], ["chasse les monstres", "Proie", "Hallali", null], ["frappe et disparaît", "Insaisissable", "Volte", null], ["manie une arme démesurée", "Arme démesurée", "Fauchage", null], ["cherche le duel", "Défi", "Botte secrète", null]]}, {"k": "distance", "n": "À distance", "r": "Célérité", "ra": "la Célérité", "d": "Tu frappes de loin et tu soutiens les autres.", "tech": [[1, "Harcèlement", "", "attaque facilitée d'un cran contre un ennemi déjà engagé au contact par un allié."], [2, "Soutien", "2 Célérité", "un allié fait +2 dégâts jusqu'à ton prochain tour. Ne prend pas ton action."], [4, "Tir entravant", "3 Célérité", "en plus des dégâts, les défenses contre la cible sont facilitées d'un cran pendant un tour."], [6, "Final", "5 Célérité, une fois par scène", "la prochaine action de chaque allié est facilitée de deux crans."]], "v": [["galvanise par son chant", "Aura", "Crescendo", "Barde"], ["construit des machines", "Automate", "Double action", "Machiniste"], ["danse avec un partenaire", "Binôme", "Voile", "Danseur"], ["ne rate jamais sa cible", "Visée", "Tir parfait", null], ["pose des pièges", "Piège", "Terrain piégé", null], ["dresse une bête", "Bête dressée", "Curée", null], ["lance tout ce qui lui tombe sous la main", "Projectiles", "Bombardement", null], ["mène les autres", "Ordre", "À mon signal", null]]}, {"k": "ether", "n": "Par l'éther", "r": "Éther", "ra": "l'Éther", "d": "Tu lances des sorts.", "tech": [[1, "Affinité", "", "choisis un élément. Tes sorts de cet élément font +1 dégât."], [2, "Incantation posée", "", "tes sorts font +3 dégâts à chaque tour où tu ne te déplaces pas."], [4, "Déflagration de zone", "4 Éther", "ton sort touche tous les ennemis d'une zone, un seul jet contre le Niveau le plus haut."], [6, "Cataclysme", "7 Éther, une fois par scène", "10 dégâts à une cible, Armure ignorée."]], "v": [["porte un halo de feu", "Montée en puissance", "Déflagration", "Mage noir"], ["commande un familier", "Compagnon à formes", "Frappe de zone", "Invocateur"], ["mêle la lame et le sort", "Double style", "Relève", "Mage rouge"], ["peint ses sortilèges", "Préparations", "Coup imparable", "Pictomancien"], ["commande aux tempêtes", "Arc électrique", "Foudre en chaîne", null], ["tisse des illusions", "Leurre", "Mirage", null], ["paie ses sorts de son sang", "Pacte de sang", "Offrande", null], ["gèle ce qu'il touche", "Givre", "Prison de glace", null], ["vole la force des autres", "Siphon", "Drain", null]]}], SIG={"Intervention": "Une fois par tour, un allié proche qui rate sa défense prend 2 dégâts de moins.", "Regain": "Chaque attaque qui touche te rend 2 points.", "Écran": "2 Éther : réduis de 3 un coup que tu viens de recevoir.", "Charges": "Un /random de 15 ou plus en attaque donne une charge (2 max). En dépenser une après une touche : +4 dégâts.", "Soin renforcé": "Tes Soins rendent 2 points de plus.", "Compagnon protecteur": "2 Éther, une fois par tour : ton compagnon pose un bouclier de 3 points sur un allié qui n'en a pas.", "Tirage": "À chaque tour, /random 3 gratuit pour un allié. 1 : +2 dégâts à sa prochaine attaque. 2 : sa prochaine défense facilitée d'un cran. 3 : il récupère 2 points.", "Soin protecteur": "Chaque Soin réussi pose aussi un bouclier de 3 points sur la cible, et une attaque qui touche rend 2 points à un allié.", "Arme légère experte": "Tes armes légères, poings compris, font 4 dégâts au lieu de 2 et gardent leur cran de facilité.", "Bond": "1 Célérité : +1 dégât, et ta prochaine défense est facilitée d'un cran.", "Opportuniste": "+2 dégâts contre un ennemi occupé par un autre que toi.", "Élan": "Chaque touche donne un jeton. À 2 jetons, la touche suivante fait +5 dégâts et les consomme.", "Surcharge": "2 Éther : +2 dégâts sur une attaque.", "Coup du sort": "+3 dégâts si le /random qui touche est pair.", "Aura": "Tant que tu n'es pas À terre, chaque allié fait +1 dégât.", "Automate": "3 Célérité, une fois par scène : 2 dégâts automatiques par tour pendant 3 tours.", "Binôme": "Choisis un allié. Quand tu touches, sa prochaine attaque fait +3 dégâts.", "Montée en puissance": "+2 dégâts par attaque consécutive du même type, jusqu'à +4. Retombe à 0 si tu fais autre chose.", "Compagnon à formes": "Ton compagnon prend une forme par tour. Offensive : +2 dégâts à ton attaque. Défensive : bouclier de 2 points sur un allié. Dispersée : ton attaque touche une seconde cible pour 2 dégâts.", "Double style": "Chaque attaque à distance lancée donne 1 point (2 max). À 2 points, tu peux fondre au contact : attaque facilitée d'un cran, +6 dégâts, puis recul gratuit. Tu connais aussi Soin, en Difficulté 3.", "Préparations": "Une fois par scène chacune. La première : +3 dégâts sur une attaque. La seconde : tout le groupe fait +1 dégât pendant un tour.", "Dos au mur": "Quand une de tes Réserves est sous la moitié, tes défenses sont facilitées d'un cran et tu gagnes +1 Armure.", "Serment": "Choisis un allié en début de scène. Tant que tu es proche de lui, ses défenses sont facilitées d'un cran.", "Muraille": "2 Puissance, une fois par tour, en plus de ton action : un allié proche gagne +2 Armure contre le prochain coup qu'il reçoit.", "Riposte": "Une fois par tour, quand tu réussis une défense, l'attaquant prend 1 dégât.", "Peau de pierre": "+1 Armure.", "Fioles": "Deux fioles par scène. En donner une ne prend pas d'action et rend 3 points à un allié proche.", "Transfusion": "Dépense 2 de tes points pour en rendre 5 à un allié proche, sans jet.", "Bénédiction": "Une fois par scène et par allié, cet allié relance un jet de défense raté.", "Berceuse": "À chaque tour, l'allié le plus blessé récupère 1 point.", "Diagnostic": "Tes Soins sont facilités d'un cran et rendent 1 point de plus.", "Rage": "+2 dégâts quand une de tes Réserves est sous la moitié.", "Proie": "+2 dégâts contre l'ennemi du plus haut Niveau présent.", "Insaisissable": "Après une attaque qui touche, ta prochaine défense est facilitée d'un cran.", "Arme démesurée": "+2 dégâts, mais tes défenses sont compliquées d'un cran.", "Défi": "Désigne un ennemi. Tes défenses contre lui sont facilitées d'un cran.", "Visée": "Si tu ne t'es pas déplacé ce tour, ton attaque est facilitée d'un cran.", "Piège": "2 Célérité, une fois par tour, en plus de ton action : le premier ennemi qui attaque un allié au contact prend 2 dégâts.", "Bête dressée": "Ta bête mord la cible que tu touches : +2 dégâts.", "Projectiles": "Quand tu touches, 1 dégât à chaque autre ennemi proche. Si ta cible est seule, +1 dégât.", "Ordre": "À chaque tour, en plus de ton action, la prochaine action d'un allié proche est facilitée d'un cran.", "Arc électrique": "Quand ton sort touche, 3 dégâts à un second ennemi proche. Si ta cible est seule, +1 dégât.", "Leurre": "2 Éther, une fois par tour, en plus de ton action : la prochaine défense d'un allié, ou la tienne, est facilitée de 2 crans.", "Pacte de sang": "Dépense 1 point de Puissance ou de Célérité : +2 dégâts sur un sort.", "Givre": "Un ennemi touché par ton sort fait 2 dégâts de moins à sa prochaine attaque.", "Siphon": "Quand ton sort touche, tu récupères 2 points."}, POW={"Rempart de groupe": ["Pendant un tour, les défenses de tout le groupe sont facilitées de 2 crans.", null], "Coup imparable": ["Une attaque qui touche sans jet, +4 dégâts.", null], "Dernier souffle": ["Au moment de tomber À terre, tu restes debout ; tes Réserves à 0 remontent à 3.", null], "Recharge": ["Gagne 2 charges d'un coup.", "Charges"], "Grand soin": ["Rend 8 points à un allié, sans jet.", null], "Bouclier de groupe": ["Bouclier de 3 points sur chaque allié.", "Compagnon protecteur"], "Main du destin": ["Tu choisis le résultat de ton Tirage et tu l'appliques à tout le groupe.", "Tirage"], "Onde de soin": ["Une attaque qui rend aussi 3 points à chaque allié.", null], "Coup puissant": ["+6 dégâts sur une attaque.", null], "Perce-armure": ["+4 dégâts, Armure ignorée.", null], "Ouverture": ["La prochaine attaque de chaque allié est facilitée d'un cran.", null], "Parade parfaite": ["Annule un coup que tu viens de recevoir.", null], "Frappe vampirique": ["+5 dégâts et 3 points récupérés.", null], "Frappe assurée": ["Une attaque facilitée d'un cran dont le bonus de Coup du sort est garanti.", "Coup du sort"], "Crescendo": ["Ton Aura passe à +3 pendant un tour.", "Aura"], "Double action": ["Deux attaques dans le même tour.", null], "Voile": ["Le groupe prend 2 dégâts de moins sur chaque coup pendant un tour.", null], "Déflagration": ["À +4 de Montée en puissance : +8 dégâts de plus, puis retour à 0.", "Montée en puissance"], "Frappe de zone": ["3 dégâts automatiques à tous les ennemis, en plus de ton action.", null], "Relève": ["Relève un allié À terre, qui récupère /random 6 + son Rang points.", null], "Inébranlable": ["Jusqu'à ton prochain tour, aucun coup ne peut te faire tomber À terre : une Réserve qui tomberait à 0 reste à 1.", null], "Sacrifice": ["Pendant un tour, tu prends à sa place tous les coups que reçoit un allié proche. Ton Armure s'applique.", null], "Forteresse": ["Pendant un tour, l'allié que tu désignes ne peut subir aucun dégât.", null], "Représailles": ["Pendant un tour, chaque ennemi qui te touche prend 3 dégâts.", null], "Statue": ["+4 Armure pendant un tour.", null], "Panacée": ["Retire tous les états néfastes d'un allié et lui rend 6 points, sans jet.", null], "Lien vital": ["Pendant un tour, tu prends pour toi la moitié des dégâts que subit un allié.", null], "Miracle": ["Un allié qui tombe À terre se relève aussitôt avec 4 points.", null], "Hymne": ["Chaque allié récupère 4 points, sans jet.", null], "Chirurgie de guerre": ["Relève un allié À terre, qui récupère /random 6 + 6 points.", null], "Furie": ["+3 dégâts jusqu'à la fin du combat, mais tes défenses sont compliquées d'un cran.", null], "Hallali": ["+8 dégâts contre une cible à la moitié de ses PV ou moins.", null], "Volte": ["Esquive sans jet un coup que tu viens de recevoir et riposte par une attaque gratuite.", null], "Fauchage": ["Une attaque qui touche tous les ennemis au contact, un seul jet.", null], "Botte secrète": ["Une attaque facilitée de 2 crans, +2 dégâts.", null], "Tir parfait": ["Un tir qui touche sans jet, Armure ignorée.", null], "Terrain piégé": ["Pendant un tour, chaque ennemi qui attaque au contact prend 3 dégâts.", null], "Curée": ["Ta bête plaque un ennemi. Pendant un tour, toutes les défenses contre lui sont facilitées de 2 crans.", "Bête dressée"], "Bombardement": ["4 dégâts automatiques à tous les ennemis, en plus de ton action.", null], "À mon signal": ["Un allié agit une seconde fois ce tour.", null], "Foudre en chaîne": ["4 dégâts automatiques à tous les ennemis, en plus de ton action.", null], "Mirage": ["Pendant un tour, chaque ennemi rate sa première attaque.", null], "Offrande": ["Perds 3 points : +6 dégâts sur un sort.", null], "Prison de glace": ["Un ennemi fait moitié dégâts pendant un tour.", null], "Drain": ["Ton sort ignore l'Armure et te rend autant de points qu'il inflige de dégâts.", null]};
+const VOIES={
+ "Bretteur":{t:"La force et l'endurance. Tu tiens debout quand les autres tombent.",P:11,C:10,E:7,m:"Puissance",tenue:3,apts:[["Frappe brutale","1 Puissance : +2 dégâts sur une attaque au contact"],["Garde","entraîné en défense de Puissance"],["Balayage","2 Puissance : une attaque touche deux ennemis au contact"],["Maîtrise d'arme","entraîné à l'attaque avec une catégorie d'arme"],["Second souffle","une fois par jour, un jet de récupération gratuit"],["Peau de fer","+1 Armure"]]},
+ "Arcaniste":{t:"L'éther et le savoir. Tu comprends ce que les autres ne voient pas.",P:7,C:9,E:12,m:"Éther",tenue:1,apts:[["Maîtrise des sorts","entraîné à l'attaque avec les sorts"],["Sort perçant","1 Éther : ton sort ignore l'Armure"],["Barrière","2 Éther : +1 Armure jusqu'à la fin de la scène"],["Lecture de l'éther","2 Éther : une question au MJ"],["Entrave","2 Éther : la cible ne se déplace pas pendant un tour"],["Pas d'éther","2 Éther : déplacement instantané à courte distance"],["Concentration","entraîné en défense d'Éther"]]},
+ "Éclaireur":{t:"L'agilité, le pistage, la débrouille. Tu passes là où les autres restent bloqués.",P:9,C:11,E:8,m:"Célérité",tenue:2,apts:[["Sens du terrain","entraîné en Perception et en Survie"],["Coup précis","1 Célérité : attaque facilitée d'un cran"],["Esquive","entraîné en défense de Célérité"],["Débrouille","2 Éther : donne un atout à une action"],["Point faible","2 Célérité : +2 dégâts contre un ennemi observé"],["Infatigable","+2 aux jets de récupération"]]},
+ "Stratège":{t:"Le meneur qui coordonne, négocie et improvise. Tu rends les autres meilleurs.",P:8,C:9,E:11,m:null,tenue:1,apts:[["Beau parleur","entraîné dans deux compétences sociales"],["Encouragement","1 Éther : prochaine action d'un allié facilitée"],["Système D","2 Éther : une solution de fortune en quelques minutes"],["Plan de bataille","2 Éther, une fois par scène : un atout pour chaque allié"],["Diversion","2 Célérité : un ennemi perd sa prochaine action"],["Sacoche garnie","1 Éclat de plus"]]}
+};
+const TEMPS=[["Robuste","Puissance","Athlétisme","Discrétion"],["Vif","Célérité","Acrobaties","Érudition"],["Érudit","Éther","Érudition","Athlétisme"],["Charmeur","Éther","Persuasion","Intimidation"],["Téméraire","Célérité","Initiative","Repérer pièges et embuscades"],["Méfiant","Célérité","Perception","Persuasion"],["Endurci","Puissance","Survie","Étiquette et mondanités"],["Mystique","Éther","Éthérologie","Mécanique et magitek"],["Ingénieux","Éther","Mécanique","Intimidation"],["Honorable","Puissance","Résister à la peur","Tromperie"],["Curieux","Éther","Investigation","Initiative"],["Farouche","Puissance","Intimidation","Persuasion"],["Rusé","Célérité","Tromperie","Résister à la peur"],["Discret","Célérité","Discrétion","Intimidation"],["Dévoué","Puissance","Médecine","Tromperie"],["Flegmatique","Éther","Sang-froid","Initiative"],["Jovial","Éther","Fêtes et mondanités","Discrétion"],["Vagabond","Célérité","Orientation et voyage","Érudition"],["Fier","Puissance","Commandement","Discrétion"],["Chanceux","Célérité","Jeux et paris","Perception"]];
+const POOLS=[["P","Puissance"],["C","Célérité"],["E","Éther"]];
+const KEY={Puissance:"P","Célérité":"C","Éther":"E"};
+const NEED_SOIN=["Soin renforcé","Soin protecteur","Diagnostic"];
+const STEPS=["Voie","Tempérament","Vocation","Réserves","Finitions","Fiche"];
+const ARMES=[["2","Légère","dague, poings · une main · 2 dégâts, attaque facilitée"],["4","Moyenne","épée, masse, arc, catalyseur · une main · 4 dégâts"],["6","Lourde","hache, faux, espadon · deux mains · 6 dégâts"]];
+const BOUC="défenses de Puissance et de Célérité facilitées d'un cran";
+const TENUES=[["1","Légère","tissu, cuir · Armure 1"],["2","Intermédiaire","mailles · Armure 2"],["3","Lourde","plates · Armure 3"]];
+const VIDE={step:0,voie:null,temp:null,voc:null,tab:0,filter:"",cg:"ligne",csig:"Intervention",cpow:"Rempart de groupe",phrase:"",phraseEdited:false,vdesc:"",maitrise:"Éther",pts:{P:0,C:0,E:0},apts:[],nom:"",peuple:"",comp1:"",comp2:"",armeNom:"",arme:"4",bouclier:false,tenue:"1",roll:""};
+const $=id=>document.getElementById(id);
+const clone=o=>JSON.parse(JSON.stringify(o));
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const rnd=n=>Math.floor(Math.random()*n);
+let S=clone(VIDE);
+try{const d=localStorage.getItem("forge-v4");if(d)S=Object.assign(clone(VIDE),JSON.parse(d));}catch(e){}
+function save(){try{localStorage.setItem("forge-v4",JSON.stringify(S));}catch(e){}}
+function cur(){
+  if(!S.voc)return null;
+  if(S.voc!=="custom"){const p=S.voc.split(":").map(Number);const g=G[p[0]],v=g&&g.v[p[1]];if(!v)return null;return{g:g,sig:v[1],pow:v[2],orig:v[0],job:v[3]};}
+  const g=G.find(x=>x.k===S.cg)||G[0];return{g:g,sig:S.csig,pow:S.cpow,orig:null};
+}
+function fixCustom(){
+  if(!SIG[S.csig]||(NEED_SOIN.includes(S.csig)&&S.cg!=="chevet"))S.csig="Intervention";
+  const ok=n=>POW[n]&&(!POW[n][1]||POW[n][1]===S.csig);
+  if(!ok(S.cpow))S.cpow=Object.keys(POW).find(ok);
+}
+const left=()=>6-S.pts.P-S.pts.C-S.pts.E;
+function calc(){
+  const t=VOIES[S.voie],d=TEMPS.find(x=>x[0]===S.temp);if(!t)return null;
+  const r={P:t.P+S.pts.P,C:t.C+S.pts.C,E:t.E+S.pts.E};if(d)r[KEY[d[1]]]+=2;
+  const m={P:0,C:0,E:0};m[KEY[t.m||S.maitrise]]=1;
+  return{r:r,m:m,arm:+S.tenue+(S.apts.includes("Peau de fer")?1:0),d:d,t:t};
+}
+function canShield(){const c=cur();return S.arme!=="6"&&(!c||c.g.k==="ligne"||c.g.k==="melee");}
+function whyNoShield(){return S.arme==="6"?"Une arme lourde prend les deux mains : pas de bouclier.":"Ta Vocation attaque à distance ou par l'éther : ton autre main tient l'arc ou le catalyseur.";}
+function renderSummary(){
+  const x=calc(),c=cur(),d=TEMPS.find(t=>t[0]===S.temp);
+  $("mini").textContent=x?POOLS.map(([k,n])=>n+" "+x.r[k]).join(" · ")+" · Armure "+x.arm+" · Arme "+S.arme+" dégâts"+(S.bouclier?" · Bouclier":""):"Choisis une Voie pour voir tes Réserves.";
+  const row=(k,v)=>'<div class="srow"><span class="k">'+k+'</span><span>'+v+'</span></div>';
+  const no='<span class="todo">à choisir</span>';
+  let h='<h3>Résumé</h3>'+(S.nom?'<b>'+esc(S.nom)+'</b>':"");
+  h+=row("Voie",S.voie?esc(S.voie):no);
+  h+=row("Tempérament",d?esc(d[0])+'<br><small>+2 '+d[1]+' · entraîné : '+esc(d[2])+'<br>faible : '+esc(d[3])+'</small>':no);
+  h+=row("Vocation",c?"qui "+esc(phrase()||"…")+'<br><small>'+c.g.n+' · attaque en '+c.g.r+'</small>':no);
+  if(c)h+=row("Signature",esc(c.sig))+row("Grand pouvoir, Rang 3",esc(c.pow));
+  if(x){h+=row("Réserves",'<div class="bars">'+POOLS.map(([k,n])=>'<span>'+n+(x.m[k]?" ★":"")+'</span><span class="bar"><i style="width:'+Math.min(100,Math.round(x.r[k]/20*100))+'%"></i></span><span>'+x.r[k]+'</span>').join("")+'</div><small>★ Maîtrise 1'+(left()?' · <span class="todo">'+left()+' point'+(left()>1?"s":"")+' à répartir</span>':"")+'</small>');
+    h+=row("Défense","Armure "+x.arm+(S.bouclier?'<br><small>Bouclier : défenses facilitées d\'un cran</small>':""));
+    h+=row("Arme",esc(S.armeNom||ARMES.find(a=>a[0]===S.arme)[1])+" · "+S.arme+" dégâts");
+    h+=row("Aptitudes de Voie",S.apts.length?S.apts.map(esc).join(", ")+(S.apts.length<2?' <span class="todo">· encore 1</span>':""):'<span class="todo">2 à choisir</span>');}
+  $("aside").innerHTML=h;
+}
+const phrase=()=>S.phrase||(cur()&&cur().orig)||"";
+function techLine(t){return t[1]+(t[2]?" ("+t[2]+")":"")+" : "+t[3];}
+function done(i){return [!!S.voie,!!S.temp,!!cur(),!!S.voie&&left()===0&&S.apts.length===2,!!S.nom,false][i];}
+
+function renderSentence(){
+  const slot=(i,txt,ph)=>'<button type="button" class="slot'+(txt?" full":"")+'" data-go="'+i+'">'+esc(txt||ph)+'</button>';
+  $("sentence").innerHTML="« Je suis un·e "+slot(0,S.voie,"Voie")+" "+slot(1,S.temp,"Tempérament")+" qui "+slot(2,phrase(),"Vocation")+". »";
+}
+function renderSteps(){
+  $("steps").innerHTML=STEPS.map((n,i)=>'<button type="button" data-go="'+i+'" class="'+(i===S.step?"cur":(done(i)?"done":""))+'"'+(i===S.step?' aria-current="step"':"")+'>'+(i+1)+" · "+n+(done(i)&&i!==S.step?" ✓":"")+'</button>').join("");
+}
+function bars(v){return '<div class="bars">'+POOLS.map(([k,n])=>'<span>'+n+'</span><span class="bar"><i style="width:'+Math.round(v[k]/14*100)+'%"></i></span><span>'+v[k]+'</span>').join("")+'</div>';}
+
+const PANELS=[
+function(){ // Voie
+  return '<span class="eyebrow">Étape 1 sur 6</span><h2>Quelle est ta Voie ?</h2><p class="lead">Ta formation d\'aventurier. Elle fixe tes trois Réserves de départ et la liste de tes aptitudes. Tous les personnages savent se battre, quelle que soit leur Voie.</p><div class="grid">'+
+  Object.keys(VOIES).map(n=>{const v=VOIES[n];return '<button type="button" class="card'+(S.voie===n?" sel":"")+'" data-act="voie" data-v="'+esc(n)+'" aria-pressed="'+(S.voie===n)+'"><span class="n">'+n+'</span><span class="d">'+esc(v.t)+'</span>'+bars(v)+'<span class="d">Maîtrise : '+(v.m||"au choix")+' · tenue '+["","légère","intermédiaire","lourde"][v.tenue]+' au plus</span>'+(S.voie===n?'<span class="pick">Choisie</span>':"")+'</button>';}).join("")+'</div>';
+},
+function(){ // Tempérament
+  return '<span class="eyebrow">Étape 2 sur 6</span><h2>Quel est ton Tempérament ?</h2><p class="lead">Ton caractère. Il donne +2 à une Réserve, une compétence où tu es entraîné, et un point faible qui complique ces actions d\'un cran.</p><div class="barrow"><button type="button" class="ghost" data-act="randtemp">Tirer au hasard</button><span class="left">'+esc(S.roll)+'</span></div><div class="grid small">'+
+  TEMPS.map(t=>'<button type="button" class="card'+(S.temp===t[0]?" sel":"")+'" data-act="temp" data-v="'+esc(t[0])+'" aria-pressed="'+(S.temp===t[0])+'"><span class="n">'+t[0]+'</span><span class="fx">+2 '+t[1]+'</span><span class="d">Entraîné : '+esc(t[2])+'</span><span class="d">Faible : '+esc(t[3])+'</span></button>').join("")+'</div>';
+},
+function(){ // Vocation
+  const tabs=G.map((g,i)=>'<button type="button" data-act="tab" data-v="'+i+'" class="'+(S.tab===i&&!S.filter?"cur":"")+'">'+g.n+'</button>').join("")+'<button type="button" data-act="tab" data-v="5" class="'+(S.tab===5&&!S.filter?"cur":"")+'">Sur mesure</button>';
+  return '<span class="eyebrow">Étape 3 sur 6</span><h2>Quelle est ta Vocation ?</h2><p class="lead">Ce que tu fais d\'unique. Elle fixe ta manière de te battre, te donne une capacité signature dès le Rang 1 et un grand pouvoir au Rang 3. Tu pourras reformuler la phrase à l\'étape 5.</p><label>Chercher une Vocation ou une capacité<input type="text" id="filter" data-f="filter" value="'+esc(S.filter)+'" placeholder="soin, bête, glace, bouclier…"></label><div class="tabs">'+tabs+'</div><div id="vlist"></div>';
+},
+function(){ // Réserves et aptitudes
+  const x=calc();if(!x)return '<h2>Réserves et aptitudes</h2><p class="warn">Choisis d\'abord une Voie à l\'étape 1.</p>';
+  const n=left();
+  return '<span class="eyebrow">Étape 4 sur 6</span><h2>Répartis tes Réserves</h2><p class="lead">Les Réserves sont à la fois tes points de vie et ton carburant. Tu as 6 points libres à ajouter où tu veux.'+(x.d?" Le +2 de ton Tempérament est déjà compté.":"")+'</p><p class="left '+(n?"todo":"ok")+'">'+(n?"Il te reste "+n+" point"+(n>1?"s":"")+" à répartir":"Les 6 points sont répartis")+'</p><div class="pools">'+
+  POOLS.map(([k,nm])=>'<div class="pool"><span class="eyebrow">'+nm+'</span><span class="v">'+x.r[k]+'</span><span class="m">'+(x.m[k]?"Maîtrise 1":"Maîtrise 0")+(S.pts[k]?" · +"+S.pts[k]:"")+'</span><span class="pm"><button type="button" data-act="pt" data-v="-'+k+'" aria-label="Retirer un point de '+nm+'"'+(S.pts[k]<=0?" disabled":"")+'>−</button><button type="button" data-act="pt" data-v="+'+k+'" aria-label="Ajouter un point de '+nm+'"'+(n<=0?" disabled":"")+'>+</button></span></div>').join("")+'</div>'+
+  (S.voie==="Stratège"?'<label>Maîtrise du Stratège : dans quelle Réserve ?<select data-f="maitrise" id="maitrise">'+POOLS.map(([k,nm])=>'<option'+(S.maitrise===nm?" selected":"")+'>'+nm+'</option>').join("")+'</select></label>':"")+
+  '<h3>Choisis 2 aptitudes de '+S.voie+'</h3><p class="left '+(S.apts.length===2?"ok":"todo")+'">'+S.apts.length+' sur 2 choisies</p><div class="grid">'+
+  x.t.apts.map(a=>{const on=S.apts.includes(a[0]);return '<button type="button" class="card'+(on?" sel":"")+'" data-act="apt" data-v="'+esc(a[0])+'" aria-pressed="'+on+'"'+(!on&&S.apts.length>=2?" disabled":"")+'><span class="n">'+esc(a[0])+'</span><span class="d">'+esc(a[1])+'</span></button>';}).join("")+'</div>';
+},
+function(){ // Finitions
+  const c=cur(),t=VOIES[S.voie];
+  const seg=(list,field)=>'<div class="seg">'+list.map(o=>'<button type="button" class="'+(S[field]===o[0]?"sel":"")+'" data-act="'+field+'" data-v="'+o[0]+'" aria-pressed="'+(S[field]===o[0])+'"><b>'+o[1]+'</b><br><span style="font-size:.82rem">'+o[2]+'</span></button>').join("")+'</div>';
+  return '<span class="eyebrow">Étape 5 sur 6</span><h2>Donne-lui un visage</h2><p class="lead">Le nom, les mots et l\'équipement. Rien ici ne change les chiffres de ta Vocation : tu peux tout décrire à ta façon.</p>'+
+  '<div class="row"><label>Nom du personnage<input type="text" data-f="nom" id="nom" value="'+esc(S.nom)+'"></label><label>Peuple<input type="text" data-f="peuple" id="peuple" value="'+esc(S.peuple)+'" placeholder="Hyur, Miqo\'te, Ao Ra…"></label></div>'+
+  '<label>Ta phrase, après « qui »<input type="text" data-f="phrase" id="phrase" value="'+esc(phrase())+'"></label>'+(c&&c.orig?'<p class="lead">Vocation d\'origine : « qui '+esc(c.orig)+' ». Reformule-la si tu veux, par exemple « qui commande un drone ».</p>':"")+
+  '<label>Comment ça se voit en jeu (facultatif)<input type="text" data-f="vdesc" id="vdesc" value="'+esc(S.vdesc)+'" placeholder="Un drone à modules, une meute de loups, des fioles colorées…"></label>'+
+  '<div class="row"><label>Compétence entraînée 1<input type="text" data-f="comp1" id="comp1" list="comps" value="'+esc(S.comp1)+'"></label><label>Compétence entraînée 2<input type="text" data-f="comp2" id="comp2" list="comps" value="'+esc(S.comp2)+'"></label></div><datalist id="comps">'+["Athlétisme","Discrétion","Perception","Survie","Érudition","Éthérologie","Persuasion","Intimidation","Médecine","Mécanique","Artisanat","Récolte"].map(v=>'<option value="'+v+'">').join("")+'</datalist>'+
+  '<h3>Arme</h3>'+seg(ARMES,"arme")+'<label>Décris ton arme<input type="text" data-f="armeNom" id="armeNom" value="'+esc(S.armeNom)+'" placeholder="Rapière, gantelet, grimoire…"></label>'+
+  '<h3>Bouclier</h3><div class="seg"><button type="button" class="'+(S.bouclier?"":"sel")+'" data-act="bouclier" data-v="0" aria-pressed="'+!S.bouclier+'"><b>Sans bouclier</b></button><button type="button" class="'+(S.bouclier?"sel":"")+'" data-act="bouclier" data-v="1" aria-pressed="'+S.bouclier+'"'+(canShield()?"":" disabled")+'><b>Avec bouclier</b><br><span style="font-size:.82rem">'+BOUC+'</span></button></div>'+(canShield()?'<p class="lead">Un bouclier occupe ta seconde main. Il ne protège pas des sorts.</p>':'<p class="lead">'+whyNoShield()+'</p>')+
+  '<h3>Tenue</h3>'+seg(TENUES,"tenue")+(t&&+S.tenue>t.tenue?'<p class="warn">Plus lourd que ce que permet ta Voie : tes Efforts de Célérité coûteront 1 point de plus par niveau.</p>':"");
+},
+function(){ // Fiche
+  const todo=[];if(!S.voie)todo.push(["Choisir une Voie",0]);if(!S.temp)todo.push(["Choisir un Tempérament",1]);if(!cur())todo.push(["Choisir une Vocation",2]);
+  if(S.voie&&left()>0)todo.push(["Répartir "+left()+" point"+(left()>1?"s":"")+" de Réserve",3]);if(S.voie&&S.apts.length<2)todo.push(["Choisir "+(2-S.apts.length)+" aptitude"+(2-S.apts.length>1?"s":"")+" de Voie",3]);if(cur()&&!phrase())todo.push(["Écrire la phrase de ta Vocation sur mesure",4]);if(!S.nom)todo.push(["Donner un nom",4]);
+  const ready=S.voie&&S.temp&&cur();
+  return '<span class="eyebrow">Étape 6 sur 6</span><h2>Ta fiche Discord</h2>'+(todo.length?'<p class="lead">Il manque encore :</p><ul class="todo-list">'+todo.map(t=>'<li><button type="button" class="ghost" data-go="'+t[1]+'">'+t[0]+'</button></li>').join("")+'</ul>':'<p class="lead">Tout est prêt. Copie la fiche et colle-la telle quelle dans Discord : les ** deviennent du gras.</p>')+
+  (ready?'<textarea id="sheet" readonly aria-label="Fiche au format Discord">'+esc(md())+'</textarea><div class="barrow"><button type="button" class="primary" data-act="copy">Copier la fiche</button><span id="count"></span><span id="status" role="status"></span></div>':"")+
+  '<div class="barrow"><button type="button" data-act="reset">Recommencer un personnage</button></div>';
+}];
+
+function vocCard(gi,vi){const g=G[gi],v=g.v[vi],id=gi+":"+vi,on=S.voc===id;
+  return '<button type="button" class="card'+(on?" sel":"")+'" data-act="voc" data-v="'+id+'" aria-pressed="'+on+'"><span class="n">… qui '+esc(v[0])+'</span>'+(S.filter?'<span class="d">'+g.n+'</span>':"")+'<span class="k">Signature · '+esc(v[1])+'</span><span class="fx">'+esc(SIG[v[1]])+'</span><span class="k">Grand pouvoir · '+esc(v[2])+'</span><span class="fx">'+esc(POW[v[2]][0])+'</span>'+(v[3]?'<span class="d">Proche du job '+esc(v[3])+'</span>':"")+(on?'<span class="pick">Choisie</span>':"")+'</button>';}
+function groupNote(g){return '<div class="note"><b>'+g.n+'</b>'+esc(g.d)+' Tu attaques avec '+g.ra+'.<details><summary>Les quatre techniques de cette famille</summary><ul>'+g.tech.map(t=>'<li><b>Rang '+t[0]+'</b> · '+esc(techLine(t))+'</li>').join("")+'</ul></details></div>';}
+function renderVocList(){
+  const box=$("vlist");if(!box)return;let h="";
+  const f=S.filter.trim().toLowerCase();
+  if(f){const hits=[];G.forEach((g,gi)=>g.v.forEach((v,vi)=>{if((v[0]+" "+v[1]+" "+SIG[v[1]]+" "+v[2]+" "+POW[v[2]][0]+" "+(v[3]||"")+" "+g.n).toLowerCase().includes(f))hits.push(vocCard(gi,vi));}));
+    h=hits.length?'<p class="lead">'+hits.length+' Vocation'+(hits.length>1?"s":"")+' trouvée'+(hits.length>1?"s":"")+'</p><div class="grid">'+hits.join("")+'</div>':'<p class="lead">Aucune Vocation ne correspond. Essaie un autre mot, ou compose la tienne dans « Sur mesure ».</p>';}
+  else if(S.tab===5){fixCustom();const g=G.find(x=>x.k===S.cg);
+    const o=(list,val,dis,lab)=>list.map(n=>'<option value="'+esc(n)+'"'+(n===val?" selected":"")+(dis(n)?" disabled":"")+'>'+esc(lab(n))+'</option>').join("");
+    h='<p class="lead">Aucune des 46 ne te convient ? Assemble la tienne : une manière de se battre, une capacité signature et un grand pouvoir.</p><div class="row"><label>Manière de se battre<select data-c="cg" id="cg">'+G.map(x=>'<option value="'+x.k+'"'+(x.k===S.cg?" selected":"")+'>'+x.n+'</option>').join("")+'</select></label><label>Capacité signature<select data-c="csig" id="csig">'+o(Object.keys(SIG),S.csig,n=>NEED_SOIN.includes(n)&&S.cg!=="chevet",n=>NEED_SOIN.includes(n)?n+" (demande Au chevet des autres)":n)+'</select></label><label>Grand pouvoir<select data-c="cpow" id="cpow">'+o(Object.keys(POW),S.cpow,n=>!!POW[n][1]&&POW[n][1]!==S.csig,n=>POW[n][1]?n+" (demande "+POW[n][1]+")":n)+'</select></label></div>'+groupNote(g)+'<div class="card'+(S.voc==="custom"?" sel":"")+'"><span class="k">Signature · '+esc(S.csig)+'</span><span class="fx">'+esc(SIG[S.csig])+'</span><span class="k">Grand pouvoir · '+esc(S.cpow)+'</span><span class="fx">'+esc(POW[S.cpow][0])+'</span></div><div class="barrow"><button type="button" class="'+(S.voc==="custom"?"":"primary")+'" data-act="custom">'+(S.voc==="custom"?"Vocation sur mesure choisie":"Choisir cette Vocation sur mesure")+'</button></div>';}
+  else{const g=G[S.tab];h=groupNote(g)+'<div class="grid">'+g.v.map((v,vi)=>vocCard(S.tab,vi)).join("")+'</div>';}
+  box.innerHTML=h;
+}
+function md(){const x=calc(),c=cur(),L=[];
+  L.push("**"+(S.nom||"Nom du personnage")+"**");
+  L.push("*Je suis un·e "+S.voie+" "+S.temp+" qui "+phrase()+".*");
+  L.push("**Peuple :** "+(S.peuple||"—")+"   |   **Rang :** 1   |   **XP :** 0");L.push("");
+  L.push("**Réserves** (actuel / max)");
+  POOLS.forEach(([k,n])=>L.push(n+" : "+x.r[k]+" / "+x.r[k]+"   |   Maîtrise : "+x.m[k]));
+  L.push("**Effort :** 1");L.push("");
+  L.push("**Arme :** "+(S.armeNom||"—")+" ("+S.arme+" dégâts)"+(S.bouclier?" + bouclier":"")+"   |   **Armure :** "+x.arm);
+  if(S.bouclier)L.push("**Bouclier :** "+BOUC);
+  L.push("**Compétences :** "+[x.d[2],S.comp1,S.comp2].filter(Boolean).map(v=>v+" (E)").join(", "));
+  L.push("**Point faible :** "+x.d[3]);L.push("");
+  L.push("**Aptitudes de Voie :** "+(S.apts.length?S.apts.join(", "):"—"));
+  const par=[];if(c.orig&&phrase()!==c.orig)par.push("qui "+c.orig);if(!c.orig)par.push("sur mesure");par.push(c.g.n+", attaque en "+c.g.r);
+  L.push("**Vocation :** qui "+phrase()+" ("+par.join(" · ")+")");
+  if(S.vdesc)L.push("> "+S.vdesc);
+  L.push("> Signature · "+c.sig+" : "+SIG[c.sig]);
+  L.push("> Grand pouvoir (Rang 3) · "+c.pow+" : "+POW[c.pow][0]+"   ☐ utilisé");
+  L.push("> Technique du Rang 1 · "+techLine(c.g.tech[0]));L.push("");
+  L.push("**Éclats (2 max) :** —");
+  L.push("**Récupérations :** ☐ action  ☐ 10 min  ☐ 1 h  ☐ nuit");
+  L.push("**Progrès du Rang :** ☐ Réserves  ☐ Maîtrise  ☐ Effort  ☐ Compétence");
+  return L.join("\n");}
+function render(scroll){
+  if(S.bouclier&&!canShield())S.bouclier=false;
+  renderSentence();renderSteps();renderSummary();
+  $("panel").innerHTML=PANELS[S.step]();
+  if(S.step===2)renderVocList();
+  if(S.step===5&&$("sheet")){const n=$("sheet").value.length;$("count").textContent=n+" / 2000 caractères";$("count").style.color=n>2000?"var(--warn)":"";}
+  $("back").hidden=S.step===0;
+  const nx=$("next");nx.hidden=S.step===5;nx.disabled=S.step<3&&!done(S.step);
+  nx.textContent=S.step<5?"Continuer : "+STEPS[S.step+1]:"";
+  save();
+  if(scroll){const y=$("steps").getBoundingClientRect().top+window.scrollY-$("sentence").parentNode.offsetHeight-10;window.scrollTo(0,Math.max(0,y));}
+}
+function go(i){S.step=Math.max(0,Math.min(5,i));render(true);}
+function pickVoc(id){S.voc=id;if(!S.phraseEdited){const c=cur();S.phrase=c&&c.orig?c.orig:"";}}
+function randomAll(){
+  const vn=Object.keys(VOIES);S=clone(VIDE);S.voie=vn[rnd(4)];const r=rnd(20);S.temp=TEMPS[r][0];S.roll="/random 20 → "+(r+1)+" : "+S.temp;
+  const gi=rnd(G.length),vi=rnd(G[gi].v.length);S.tab=gi;pickVoc(gi+":"+vi);
+  for(let i=0;i<6;i++)S.pts["PCE"[rnd(3)]]++;
+  const a=VOIES[S.voie].apts.map(x=>x[0]);while(S.apts.length<2){const p=a[rnd(a.length)];if(!S.apts.includes(p))S.apts.push(p);}
+  S.arme=["2","4","6"][rnd(3)];S.tenue=String(1+rnd(VOIES[S.voie].tenue));go(4);
+}
+document.addEventListener("click",e=>{
+  const g=e.target.closest("[data-go]");if(g){go(+g.dataset.go);return;}
+  const b=e.target.closest("[data-act]");if(!b||b.disabled)return;const a=b.dataset.act,v=b.dataset.v;
+  if(a==="voie"){if(S.voie!==v){S.voie=v;S.apts=[];if(+S.tenue>VOIES[v].tenue)S.tenue=String(VOIES[v].tenue);}}
+  else if(a==="temp"){S.temp=v;S.roll="";}
+  else if(a==="randtemp"){const r=rnd(20);S.temp=TEMPS[r][0];S.roll="/random 20 → "+(r+1)+" : "+S.temp;}
+  else if(a==="tab"){S.tab=+v;S.filter="";}
+  else if(a==="voc"){pickVoc(v);}
+  else if(a==="custom"){fixCustom();pickVoc("custom");}
+  else if(a==="pt"){const k=v[1];if(v[0]==="+"&&left()>0)S.pts[k]++;if(v[0]==="-"&&S.pts[k]>0)S.pts[k]--;}
+  else if(a==="apt"){if(S.apts.includes(v))S.apts=S.apts.filter(x=>x!==v);else if(S.apts.length<2)S.apts.push(v);}
+  else if(a==="arme"||a==="tenue"){S[a]=v;}
+  else if(a==="bouclier"){S.bouclier=v==="1"&&canShield();}
+  else if(a==="copy"){const t=$("sheet"),st=$("status");const ok=()=>{st.textContent="Copié. Colle la fiche dans Discord.";};const fb=()=>{t.focus();t.select();st.textContent="Le texte est sélectionné : copie-le avec ton clavier ou le menu.";};
+    if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t.value).then(ok).catch(fb);else fb();return;}
+  else if(a==="reset"){S=clone(VIDE);go(0);return;}
+  render(false);
+});
+document.addEventListener("input",e=>{
+  const f=e.target.dataset&&e.target.dataset.f;if(!f)return;
+  if(f==="filter"){S.filter=e.target.value;renderVocList();document.querySelectorAll(".tabs button").forEach(b=>b.classList.remove("cur"));if(!S.filter){const t=document.querySelectorAll(".tabs button")[S.tab];if(t)t.classList.add("cur");}save();return;}
+  if(f==="maitrise"){S.maitrise=e.target.value;render(false);return;}
+  S[f]=e.target.value;if(f==="phrase")S.phraseEdited=e.target.value!==""&&!(cur()&&cur().orig===e.target.value);
+  renderSentence();renderSteps();renderSummary();save();
+});
+document.addEventListener("change",e=>{const c=e.target.dataset&&e.target.dataset.c;if(!c)return;S[c]=e.target.value;fixCustom();if(S.voc==="custom")pickVoc("custom");renderVocList();renderSentence();renderSummary();save();});
+$("back").addEventListener("click",()=>go(S.step-1));
+$("next").addEventListener("click",()=>go(S.step+1));
+$("randall").addEventListener("click",randomAll);
+render(false);
+</script>
+<script src="assets/site.js"></script>
+</body>
+</html>

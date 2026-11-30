@@ -1,0 +1,778 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Livre de règles · AetherGlyph</title>
+<meta name="description" content="Les règles complètes d'AetherGlyph, un jeu de rôle de fan pour FINAL FANTASY XIV qui se joue en jeu avec /random.">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/fonts.css">
+<style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
+<style>
+/* Mise en page : un livre en une colonne, chapitres numérotés ouverts par une vignette, encadrés « Exemple » et « Pourquoi » en marge du texte. Papier givré, encre nuit, cristal d'éther en accent, laiton pour les ornements. */
+:root{
+  --paper:#EDF1F5; --page:#F8FAFC; --ink:#17212E; --soft:#4A5869; --rule:#C9D3DD;
+  --crystal:#1F7391; --crystal-soft:#D6E8EF; --brass:#96732A; --brass-soft:#F1E7CF;
+  --display:"Marcellus","Palatino Linotype",Georgia,serif;
+  --body:"Source Serif 4",Georgia,"Times New Roman",serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --paper:#0F161F; --page:#161F2A; --ink:#E4EAF0; --soft:#9DACBB; --rule:#2E3B4A;
+  --crystal:#6FC3DD; --crystal-soft:#1B3442; --brass:#D4B36A; --brass-soft:#2E2817; color-scheme:dark } }
+:root[data-theme="dark"]{
+  --paper:#0F161F; --page:#161F2A; --ink:#E4EAF0; --soft:#9DACBB; --rule:#2E3B4A;
+  --crystal:#6FC3DD; --crystal-soft:#1B3442; --brass:#D4B36A; --brass-soft:#2E2817; color-scheme:dark }
+*{box-sizing:border-box}
+body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.6;
+  padding-block:24px 64px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.book{max-width:760px;margin:0 auto;display:flex;flex-direction:column;gap:28px}
+.sheet{background:var(--page);border:1px solid var(--rule);padding:clamp(20px,5vw,48px);display:flex;flex-direction:column;gap:18px;min-width:0}
+h1,h2,h3{font-family:var(--display);font-weight:400;text-wrap:balance;margin:0;line-height:1.15}
+h1{font-size:clamp(2.2rem,8vw,3.6rem);letter-spacing:.02em}
+h2{font-size:clamp(1.6rem,5vw,2.2rem)}
+h3{font-size:1.25rem;color:var(--crystal);margin-top:10px}
+p,ul,ol{margin:0;max-width:65ch}
+ul,ol{padding-left:1.3em;display:flex;flex-direction:column;gap:6px}
+code,.cmd{font-family:var(--mono);font-size:.88em;background:var(--crystal-soft);color:var(--ink);padding:.1em .4em;border-radius:3px;white-space:nowrap}
+.eyebrow{font-family:var(--mono);font-size:.72rem;letter-spacing:.16em;text-transform:uppercase;color:var(--brass)}
+.cover{text-align:center;align-items:center;gap:14px;padding-block:clamp(28px,7vw,56px)}
+.cover p{color:var(--soft);font-style:italic}
+.cover svg{width:min(240px,60%);height:auto}
+.chap{display:flex;gap:16px;align-items:center;border-bottom:1px solid var(--rule);padding-bottom:14px}
+.chap svg{flex:none;width:56px;height:56px}
+.chap div{min-width:0;display:flex;flex-direction:column;gap:4px}
+.box{border-left:3px solid var(--crystal);background:var(--crystal-soft);padding:12px 16px;display:flex;flex-direction:column;gap:6px}
+.box.why{border-left-color:var(--brass);background:var(--brass-soft)}
+.box b.t{font-family:var(--mono);font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;font-weight:500}
+.box p{max-width:none}
+.tbl{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.92rem;font-variant-numeric:tabular-nums}
+th{font-family:var(--mono);font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;font-weight:500;color:var(--soft);text-align:left;border-bottom:2px solid var(--ink);padding:6px 10px 6px 0;white-space:nowrap}
+td{border-bottom:1px solid var(--rule);padding:7px 10px 7px 0;vertical-align:top}
+td:first-child{font-weight:600}
+figure{margin:0;display:flex;flex-direction:column;gap:6px}
+figure svg{width:100%;height:auto}
+figcaption{font-size:.85rem;color:var(--soft);font-style:italic}
+.toc{list-style:none;padding:0;gap:4px;columns:2;display:block;max-width:none}
+.toc li{break-inside:avoid;padding:3px 0}
+.toc a{color:var(--ink);text-decoration:none;border-bottom:1px dotted var(--soft)}
+.toc a:focus-visible,.toc a:hover{color:var(--crystal);outline:none;border-bottom-style:solid}
+.toc span{font-family:var(--mono);font-size:.75rem;color:var(--brass);margin-right:8px}
+pre{font-family:var(--mono);font-size:.8rem;background:var(--crystal-soft);padding:14px;margin:0;overflow-x:auto;line-height:1.5}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
+.card{border:1px solid var(--rule);padding:14px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.card h3{margin:0;font-size:1.1rem}
+.card p{font-size:.92rem;max-width:none}
+.card .ph{font-style:italic;color:var(--soft)}
+.card dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:2px 10px;font-size:.88rem}
+.card dt{font-family:var(--mono);font-size:.68rem;letter-spacing:.1em;text-transform:uppercase;color:var(--brass);padding-top:3px}
+.card dd{margin:0}
+.st{stroke:var(--ink);fill:none;stroke-width:1.5}.fc{fill:var(--crystal)}.fs{fill:var(--crystal-soft)}.fb{fill:var(--brass)}.fp{fill:var(--page)}.fi{fill:var(--ink)}
+svg text{font-family:var(--mono);font-size:11px;fill:var(--ink)}
+svg text.s{fill:var(--soft)}
+@media (max-width:520px){.toc{columns:1}}
+
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--paper)}
+.sheet{scroll-margin-top:96px}
+.find{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--page);border:1px solid var(--rule);padding:10px 12px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.find .frow{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.find input{flex:1;min-width:140px;font:inherit;color:var(--ink);background:var(--paper);border:1px solid var(--rule);padding:8px 10px;border-radius:3px}
+.find button{font:inherit;font-size:.9rem;cursor:pointer;border:1px solid var(--crystal);background:var(--page);color:var(--crystal);border-radius:3px;padding:6px 12px}
+.find button:disabled{opacity:.4;cursor:default}
+.find input:focus-visible,.find button:focus-visible{outline:2px solid var(--crystal);outline-offset:1px}
+#qinfo{font-family:var(--mono);font-size:.78rem;color:var(--soft);min-width:9ch}
+#qlist{display:flex;flex-direction:column;gap:4px;max-height:38vh;overflow-y:auto}
+#qlist button{text-align:left;border-color:var(--rule);color:var(--ink);display:flex;flex-direction:column;gap:2px}
+#qlist button b{font-family:var(--mono);font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;font-weight:500;color:var(--brass)}
+#qlist button span{font-size:.88rem;color:var(--soft)}
+mark.hit{background:var(--brass-soft);color:var(--ink);outline:1px solid var(--brass);border-radius:2px}
+mark.hit.on{background:var(--brass);color:var(--page)}
+
+.site{margin:0 auto 18px;display:flex;gap:6px 18px;flex-wrap:wrap;align-items:baseline;font-family:var(--mono);font-size:.76rem;letter-spacing:.08em;text-transform:uppercase}
+.site a{color:var(--soft);text-decoration:none;padding:4px 0;border-bottom:1px solid transparent}
+.site a:hover,.site a:focus-visible{color:var(--ink);border-bottom-color:var(--ink);outline:none}
+.site a[aria-current]{color:var(--ink);border-bottom-color:var(--crystal)}
+.site .brand{font-family:var(--display);font-size:1.15rem;letter-spacing:.02em;text-transform:none;color:var(--ink);margin-right:auto}
+</style>
+</head>
+<body>
+<nav class="site" aria-label="Site" style="max-width:760px"><a class="brand" href="index.html">AetherGlyph</a><a href="regles.html" aria-current="page">Règles</a><a href="forge.html">Forge</a><a href="discord.html">Kit Discord</a><a data-plugin hidden href="#" rel="noopener">Plugin</a></nav>
+<main class="book">
+
+<div class="find" role="search">
+  <label class="eyebrow" for="q">Rechercher dans les règles</label>
+  <div class="frow">
+    <input type="search" id="q" placeholder="Un mot : armure, soin, effort…" autocomplete="off">
+    <span id="qinfo" role="status"></span>
+    <button type="button" id="qprev" aria-label="Résultat précédent" disabled>↑</button>
+    <button type="button" id="qnext" aria-label="Résultat suivant" disabled>↓</button>
+    <button type="button" id="qclear" disabled>Effacer</button>
+  </div>
+  <div id="qlist" hidden></div>
+</div>
+
+
+<section class="sheet cover">
+  <span class="eyebrow">Jeu de rôle pour FF14 · se joue en jeu avec /random</span>
+  <svg viewBox="0 0 240 200" role="img" aria-label="Un cristal d'éther au-dessus d'un dé à vingt faces">
+    <polygon class="fs st" points="120,10 150,60 135,120 105,120 90,60"/>
+    <polygon class="fc" points="120,10 150,60 120,70"/><polygon class="fc" opacity=".45" points="120,70 135,120 105,120"/>
+    <line class="st" x1="120" y1="10" x2="120" y2="120"/><line class="st" x1="90" y1="60" x2="150" y2="60"/>
+    <polygon class="fp st" points="120,118 168,145 168,178 120,196 72,178 72,145"/>
+    <polygon class="fs st" points="120,134 150,172 90,172"/>
+    <line class="st" x1="120" y1="118" x2="120" y2="134"/><line class="st" x1="168" y1="145" x2="150" y2="172"/><line class="st" x1="72" y1="145" x2="90" y2="172"/><line class="st" x1="120" y1="196" x2="150" y2="172"/><line class="st" x1="120" y1="196" x2="90" y2="172"/><line class="st" x1="72" y1="145" x2="120" y2="134"/><line class="st" x1="168" y1="145" x2="120" y2="134"/>
+    <text x="120" y="164" text-anchor="middle" style="font-size:15px">20</text>
+  </svg>
+  <h1>AetherGlyph</h1>
+  <p>Livre de règles, édition des Vocations</p>
+</section>
+
+<section class="sheet">
+  <span class="eyebrow">Sommaire</span>
+  <ol class="toc">
+    <li><a href="#jet"><span>1</span>Le jet</a></li>
+    <li><a href="#reserves"><span>2</span>Réserves, Maîtrise, Effort</a></li>
+    <li><a href="#perso"><span>3</span>Créer son personnage</a></li>
+    <li><a href="#aptitudes"><span>4</span>Aptitudes de Voie</a></li>
+    <li><a href="#vocations"><span>5</span>Les Vocations</a></li>
+    <li><a href="#surmesure"><span>6</span>Personnaliser sa Vocation</a></li>
+    <li><a href="#combat"><span>7</span>Combat et blessures</a></li>
+    <li><a href="#progression"><span>8</span>Progression</a></li>
+    <li><a href="#mj"><span>9</span>Le coin du MJ</a></li>
+    <li><a href="#fiche"><span>10</span>Fiche de personnage</a></li>
+    <li><a href="#mentions"><span>·</span>Mentions légales</a></li>
+  </ol>
+  <p>AetherGlyph adapte le Cypher System de Monte Cook Games au RP dans FF14. Tout se résout avec <code>/random 20</code>, seuls les joueurs lancent, et un personnage tient en une phrase : une Voie, un Tempérament, une Vocation. C'est une création de fan gratuite et non officielle : la mécanique vient du Cypher System, les noms et les effets sont réécrits pour Éorzéa. Les mentions légales sont en fin de livre.</p>
+</section>
+
+<section class="sheet" id="jet">
+  <div class="chap"><svg viewBox="0 0 56 56" aria-hidden="true"><polygon class="fs st" points="28,4 50,16 50,40 28,52 6,40 6,16"/><polygon class="fc" points="28,16 42,38 14,38"/></svg><div><span class="eyebrow">Chapitre 1</span><h2>Le jet</h2></div></div>
+  <p>Le MJ annonce une Difficulté de 0 à 10. Tu tapes <code>/random 20</code> et tu réussis si le résultat atteint le seuil, c'est-à-dire la Difficulté × 3.</p>
+  <figure>
+    <svg viewBox="0 0 640 130" role="img" aria-label="Échelle du dé de 1 à 20 avec les seuils des Difficultés 1 à 6">
+      <rect class="fs" x="20" y="50" width="600" height="22"/>
+      <rect class="fc" opacity=".35" x="530" y="50" width="90" height="22"/>
+      <line class="st" x1="20" y1="72" x2="620" y2="72"/>
+      <g><line class="st" x1="80" y1="44" x2="80" y2="78"/><text x="80" y="36" text-anchor="middle">Diff 1</text><text class="s" x="80" y="94" text-anchor="middle">3</text></g>
+      <g><line class="st" x1="170" y1="44" x2="170" y2="78"/><text x="170" y="36" text-anchor="middle">Diff 2</text><text class="s" x="170" y="94" text-anchor="middle">6</text></g>
+      <g><line class="st" x1="260" y1="44" x2="260" y2="78"/><text x="260" y="36" text-anchor="middle">Diff 3</text><text class="s" x="260" y="94" text-anchor="middle">9</text></g>
+      <g><line class="st" x1="350" y1="44" x2="350" y2="78"/><text x="350" y="36" text-anchor="middle">Diff 4</text><text class="s" x="350" y="94" text-anchor="middle">12</text></g>
+      <g><line class="st" x1="440" y1="44" x2="440" y2="78"/><text x="440" y="36" text-anchor="middle">Diff 5</text><text class="s" x="440" y="94" text-anchor="middle">15</text></g>
+      <g><line class="st" x1="530" y1="44" x2="530" y2="78"/><text x="530" y="36" text-anchor="middle">Diff 6</text><text class="s" x="530" y="94" text-anchor="middle">18</text></g>
+      <text class="s" x="20" y="94">1</text><text class="s" x="620" y="94" text-anchor="end">20</text>
+      <text x="575" y="65" text-anchor="middle">17 à 20</text>
+      <text class="s" x="320" y="120" text-anchor="middle">Au-delà de Diff 6, le seuil dépasse 20 : il faut baisser la Difficulté avant de lancer.</text>
+    </svg>
+    <figcaption>Chaque Difficulté ajoute 3 au seuil. La zone foncée, de 17 à 20, donne un bonus si le jet réussit.</figcaption>
+  </figure>
+  <div class="tbl"><table>
+    <tr><th>Difficulté</th><th>Seuil</th><th>Exemple</th></tr>
+    <tr><td>0</td><td>Automatique</td><td>Ouvrir une porte, marcher sur un sentier</td></tr>
+    <tr><td>1</td><td>3</td><td>Grimper à une échelle sous la pluie</td></tr>
+    <tr><td>2</td><td>6</td><td>Suivre des traces fraîches dans la neige</td></tr>
+    <tr><td>3</td><td>9</td><td>Crocheter une serrure ordinaire</td></tr>
+    <tr><td>4</td><td>12</td><td>Convaincre un garde méfiant</td></tr>
+    <tr><td>5</td><td>15</td><td>Escalader une paroi de glace</td></tr>
+    <tr><td>6</td><td>18</td><td>Déchiffrer un terminal allagois</td></tr>
+    <tr><td>7</td><td>21</td><td>Impossible sans baisser la Difficulté</td></tr>
+    <tr><td>8 à 10</td><td>24 à 30</td><td>Tenir tête à un Primordial déchaîné, exploit de légende</td></tr>
+  </table></div>
+  <h3>Baisser la Difficulté</h3>
+  <p>Chaque cran retire 1 à la Difficulté, donc 3 au seuil. Tout s'applique avant le jet.</p>
+  <div class="tbl"><table>
+    <tr><th>Source</th><th>Crans</th><th>Limite</th></tr>
+    <tr><td>Compétence entraînée</td><td>−1</td><td>Une seule compétence par jet</td></tr>
+    <tr><td>Compétence spécialisée</td><td>−2</td><td>Une seule compétence par jet</td></tr>
+    <tr><td>Atout : bon outil, aide, terrain</td><td>−1 chacun</td><td>2 par jet</td></tr>
+    <tr><td>Effort</td><td>−1 par niveau</td><td>Ton score d'Effort</td></tr>
+  </table></div>
+  <p>Un handicap (point faible, blessure, mauvaise posture) ajoute 1 cran. Si la Difficulté tombe à 0, il n'y a pas de jet.</p>
+  <h3>Résultats spéciaux</h3>
+  <div class="tbl"><table>
+    <tr><th>/random</th><th>Effet</th></tr>
+    <tr><td>1</td><td>Intrusion gratuite du MJ : une complication, sans XP en échange</td></tr>
+    <tr><td>17</td><td>+1 dégât</td></tr>
+    <tr><td>18</td><td>+2 dégâts</td></tr>
+    <tr><td>19</td><td>Effet mineur : +3 dégâts, ou un petit avantage narratif</td></tr>
+    <tr><td>20</td><td>Effet majeur : +4 dégâts ou un gros avantage narratif ; les points dépensés sont remboursés</td></tr>
+  </table></div>
+  <div class="box"><b class="t">Exemple</b><p>Yselle veut forcer une porte gelée, Difficulté 4. Elle est entraînée en Athlétisme (Difficulté 3) et met un niveau d'Effort (Difficulté 2). Elle écrit « Diff 2, seuil 6 » puis lance <code>/random 20</code>. Elle obtient 11 : la porte cède.</p></div>
+  <div class="box why"><b class="t">Pourquoi</b><p>Les bonus ne s'ajoutent jamais au résultat du dé, ils baissent la Difficulté avant le jet. Personne ne calcule après coup dans le chat : on lit le /random et on le compare au seuil annoncé.</p></div>
+</section>
+
+<section class="sheet" id="reserves">
+  <div class="chap"><svg viewBox="0 0 56 56" aria-hidden="true"><rect class="fs st" x="8" y="10" width="40" height="9"/><rect class="fc" x="8" y="10" width="30" height="9"/><rect class="fs st" x="8" y="24" width="40" height="9"/><rect class="fc" x="8" y="24" width="18" height="9"/><rect class="fs st" x="8" y="38" width="40" height="9"/><rect class="fc" x="8" y="38" width="36" height="9"/></svg><div><span class="eyebrow">Chapitre 2</span><h2>Réserves, Maîtrise, Effort</h2></div></div>
+  <p>Ton personnage a trois Réserves de points. Elles baissent quand tu forces un jet, quand tu utilises une aptitude et quand tu prends des dégâts.</p>
+  <div class="tbl"><table>
+    <tr><th>Réserve</th><th>Couvre</th></tr>
+    <tr><td>Puissance</td><td>Force, endurance, encaisser, armes de contact</td></tr>
+    <tr><td>Célérité</td><td>Agilité, précision, esquive, discrétion, tir</td></tr>
+    <tr><td>Éther</td><td>Magie, savoir, volonté, parole, perception de l'éther</td></tr>
+  </table></div>
+  <h3>Effort</h3>
+  <p>Avant un jet, dépense des points de la Réserve concernée pour baisser la Difficulté. Ton score d'Effort, 1 au départ, est le nombre maximum de niveaux par action. En combat, un niveau peut donner +3 dégâts au lieu d'un cran.</p>
+  <div class="tbl"><table>
+    <tr><th>Niveaux d'Effort</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th></tr>
+    <tr><td>Coût en points</td><td>3</td><td>5</td><td>7</td><td>9</td><td>11</td><td>13</td></tr>
+  </table></div>
+  <h3>Maîtrise</h3>
+  <p>Chaque Réserve a un score de Maîtrise : 1 dans celle de ta Voie, 0 dans les autres au départ. Il se retire une fois du coût total de chaque action payée dans cette Réserve. Le coût peut tomber à 0.</p>
+  <div class="box"><b class="t">Exemple</b><p>Un sort à 2 Éther lancé avec un niveau d'Effort coûte 2 + 3 = 5. Avec Maîtrise d'Éther 1, il coûte 4.</p></div>
+  <div class="box why"><b class="t">Pourquoi</b><p>Les points de vie et le carburant sont la même chose, donc chaque Effort est un pari. Forcer une attaque maintenant, c'est garder moins de marge pour encaisser ensuite.</p></div>
+</section>
+
+<section class="sheet" id="perso">
+  <div class="chap"><svg viewBox="0 0 56 56" aria-hidden="true"><circle class="fs st" cx="28" cy="18" r="9"/><path class="fc st" d="M10 50c0-12 8-18 18-18s18 6 18 18z"/></svg><div><span class="eyebrow">Chapitre 3</span><h2>Créer son personnage</h2></div></div>
+  <p>Un personnage tient en une phrase, et chaque morceau de la phrase est un choix. Tous les personnages sont des aventuriers qui savent se battre.</p>
+  <figure>
+    <svg viewBox="0 0 640 120" role="img" aria-label="La phrase du personnage : Voie, Tempérament et Vocation">
+      <text x="20" y="34" style="font-size:13px">Je suis une</text>
+      <rect class="fs st" x="110" y="14" width="120" height="32"/><text x="170" y="35" text-anchor="middle" style="font-size:13px">Arcaniste</text>
+      <rect class="fs st" x="240" y="14" width="110" height="32"/><text x="295" y="35" text-anchor="middle" style="font-size:13px">Ingénieuse</text>
+      <text x="362" y="34" style="font-size:13px">qui</text>
+      <rect class="fs st" x="392" y="14" width="228" height="32"/><text x="506" y="35" text-anchor="middle" style="font-size:13px">commande un familier</text>
+      <line class="st" x1="170" y1="46" x2="170" y2="70"/><line class="st" x1="295" y1="46" x2="295" y2="70"/><line class="st" x1="506" y1="46" x2="506" y2="70"/>
+      <text x="170" y="86" text-anchor="middle">Voie</text><text class="s" x="170" y="102" text-anchor="middle">formation</text>
+      <text x="295" y="86" text-anchor="middle">Tempérament</text><text class="s" x="295" y="102" text-anchor="middle">caractère</text>
+      <text x="506" y="86" text-anchor="middle">Vocation</text><text class="s" x="506" y="102" text-anchor="middle">ce que tu fais d'unique en combat</text>
+    </svg>
+    <figcaption>La phrase d'une technomancienne de Solution Neuf.</figcaption>
+  </figure>
+  <ol>
+    <li><b>Voie</b> : ta formation d'aventurier. Elle fixe tes Réserves de départ et ta liste d'aptitudes.</li>
+    <li><b>Tempérament</b> : ton caractère. +2 à une Réserve, une compétence entraînée, un point faible.</li>
+    <li><b>Vocation</b> : ce que tu fais d'unique. Elle fixe ta manière de te battre et te donne une capacité à presque chaque Rang.</li>
+    <li><b>Finitions</b> : 6 points libres dans tes Réserves, 2 compétences entraînées, une arme, une tenue.</li>
+  </ol>
+  <h3>Les quatre Voies</h3>
+  <div class="tbl"><table>
+    <tr><th>Voie</th><th>Puissance</th><th>Célérité</th><th>Éther</th><th>Maîtrise 1</th><th>Tenue max</th></tr>
+    <tr><td>Bretteur</td><td>11</td><td>10</td><td>7</td><td>Puissance</td><td>Lourde</td></tr>
+    <tr><td>Arcaniste</td><td>7</td><td>9</td><td>12</td><td>Éther</td><td>Légère</td></tr>
+    <tr><td>Éclaireur</td><td>9</td><td>11</td><td>8</td><td>Célérité</td><td>Intermédiaire</td></tr>
+    <tr><td>Stratège</td><td>8</td><td>9</td><td>11</td><td>Au choix</td><td>Légère</td></tr>
+  </table></div>
+  <p>La Voie dit comment tu abordes l'aventure, le Tempérament dit ton caractère, la Vocation dit ce que tu fais d'unique en combat. Les trois se combinent librement : une Stratège peut galvaniser par son chant, un Bretteur peut veiller sur les siens.</p>
+  <h3>Tempéraments</h3>
+  <p>Au choix, ou au hasard avec <code>/random 20</code>.</p>
+  <div class="tbl"><table>
+    <tr><th>N°</th><th>Tempérament</th><th>Réserve +2</th><th>Entraîné en</th><th>Point faible</th></tr>
+    <tr><td>1</td><td>Robuste</td><td>Puissance</td><td>Athlétisme</td><td>Discrétion</td></tr>
+    <tr><td>2</td><td>Vif</td><td>Célérité</td><td>Acrobaties</td><td>Érudition</td></tr>
+    <tr><td>3</td><td>Érudit</td><td>Éther</td><td>Érudition</td><td>Athlétisme</td></tr>
+    <tr><td>4</td><td>Charmeur</td><td>Éther</td><td>Persuasion</td><td>Intimidation</td></tr>
+    <tr><td>5</td><td>Téméraire</td><td>Célérité</td><td>Initiative</td><td>Repérer pièges et embuscades</td></tr>
+    <tr><td>6</td><td>Méfiant</td><td>Célérité</td><td>Perception</td><td>Persuasion</td></tr>
+    <tr><td>7</td><td>Endurci</td><td>Puissance</td><td>Survie</td><td>Étiquette et mondanités</td></tr>
+    <tr><td>8</td><td>Mystique</td><td>Éther</td><td>Éthérologie</td><td>Mécanique et magitek</td></tr>
+    <tr><td>9</td><td>Ingénieux</td><td>Éther</td><td>Mécanique</td><td>Intimidation</td></tr>
+    <tr><td>10</td><td>Honorable</td><td>Puissance</td><td>Résister à la peur</td><td>Tromperie</td></tr>
+    <tr><td>11</td><td>Curieux</td><td>Éther</td><td>Investigation</td><td>Initiative</td></tr>
+    <tr><td>12</td><td>Farouche</td><td>Puissance</td><td>Intimidation</td><td>Persuasion</td></tr>
+    <tr><td>13</td><td>Rusé</td><td>Célérité</td><td>Tromperie</td><td>Résister à la peur</td></tr>
+    <tr><td>14</td><td>Discret</td><td>Célérité</td><td>Discrétion</td><td>Intimidation</td></tr>
+    <tr><td>15</td><td>Dévoué</td><td>Puissance</td><td>Médecine</td><td>Tromperie</td></tr>
+    <tr><td>16</td><td>Flegmatique</td><td>Éther</td><td>Sang-froid</td><td>Initiative</td></tr>
+    <tr><td>17</td><td>Jovial</td><td>Éther</td><td>Fêtes et mondanités</td><td>Discrétion</td></tr>
+    <tr><td>18</td><td>Vagabond</td><td>Célérité</td><td>Orientation et voyage</td><td>Érudition</td></tr>
+    <tr><td>19</td><td>Fier</td><td>Puissance</td><td>Commandement</td><td>Discrétion</td></tr>
+    <tr><td>20</td><td>Chanceux</td><td>Célérité</td><td>Jeux et paris</td><td>Perception</td></tr>
+  </table></div>
+  <h3>Compétences, armes et tenues</h3>
+  <p>Une compétence est un mot libre validé par le MJ : Athlétisme, Discrétion, Perception, Survie, Érudition, Persuasion, Médecine, Mécanique, un artisanat. Entraîné vaut −1 cran, spécialisé −2. L'attaque et la défense ne se prennent pas comme compétences : elles viennent seulement des aptitudes.</p>
+  <div class="tbl"><table>
+    <tr><th>Arme</th><th>Dégâts</th><th>Note</th></tr>
+    <tr><td>Légère : dague, poings</td><td>2</td><td>Une main. Attaque facilitée d'un cran</td></tr>
+    <tr><td>Moyenne : épée, arc, catalyseur</td><td>4</td><td>Une main. Un sort d'attaque fait ces dégâts</td></tr>
+    <tr><td>Lourde : hache, faux, espadon</td><td>6</td><td>Deux mains</td></tr>
+  </table></div>
+  <div class="tbl"><table>
+    <tr><th>Tenue</th><th>Armure</th></tr>
+    <tr><td>Légère : tissu, cuir</td><td>1</td></tr>
+    <tr><td>Intermédiaire : mailles</td><td>2</td></tr>
+    <tr><td>Lourde : plates</td><td>3</td></tr>
+  </table></div>
+  <p>L'Armure se retire de chaque dégât reçu. Si tu portes plus lourd que ce que ta Voie permet, tes Efforts de Célérité coûtent 1 point de plus par niveau.</p>
+  <div class="box"><b class="t">Bouclier</b><p>Un bouclier occupe une main : tu ne peux pas le porter avec une arme lourde, un arc ou un catalyseur. Il est donc réservé aux Vocations « En première ligne » et « Au corps à corps » armées d'une arme légère ou moyenne. Tant que tu le portes, tes défenses de Puissance et de Célérité sont facilitées d'un cran. Il ne protège pas des sorts.</p></div>
+</section>
+
+<section class="sheet" id="aptitudes">
+  <div class="chap"><svg viewBox="0 0 56 56" aria-hidden="true"><path class="st" d="M10 46 38 18"/><polygon class="fc st" points="38,18 48,8 46,20 36,22"/><path class="fs st" d="M30 6h18v16c0 6-9 10-9 10" opacity="0"/><circle class="fs st" cx="14" cy="42" r="6"/></svg><div><span class="eyebrow">Chapitre 4</span><h2>Aptitudes de Voie</h2></div></div>
+  <p>Tu gagnes quelque chose à chaque Rang, en alternant Voie et Vocation. Le coût entre parenthèses se paie dans la Réserve indiquée ; une aptitude sans coût est toujours active.</p>
+  <div class="tbl"><table>
+    <tr><th>Rang</th><th>Ta Voie te donne</th><th>Ta Vocation te donne</th></tr>
+    <tr><td>1</td><td>2 aptitudes au choix</td><td>Sa capacité signature et sa première technique</td></tr>
+    <tr><td>2</td><td></td><td>Sa deuxième technique</td></tr>
+    <tr><td>3</td><td>1 aptitude au choix</td><td>Son grand pouvoir</td></tr>
+    <tr><td>4</td><td></td><td>Sa troisième technique</td></tr>
+    <tr><td>5</td><td>1 aptitude au choix</td><td></td></tr>
+    <tr><td>6</td><td></td><td>Sa technique ultime</td></tr>
+  </table></div>
+  <h3>Bretteur</h3>
+  <ul>
+    <li><b>Frappe brutale</b> (1 Puissance) : +2 dégâts sur une attaque au contact.</li>
+    <li><b>Garde</b> : entraîné en défense de Puissance.</li>
+    <li><b>Balayage</b> (2 Puissance) : une attaque touche deux ennemis au contact, un seul jet.</li>
+    <li><b>Maîtrise d'arme</b> : entraîné à l'attaque avec une catégorie d'arme.</li>
+    <li><b>Second souffle</b> : une fois par jour, un jet de récupération gratuit en une action.</li>
+    <li><b>Peau de fer</b> : +1 Armure.</li>
+  </ul>
+  <h3>Arcaniste</h3>
+  <ul>
+    <li><b>Maîtrise des sorts</b> : entraîné à l'attaque avec les sorts.</li>
+    <li><b>Sort perçant</b> (1 Éther) : ton sort ignore l'Armure de la cible.</li>
+    <li><b>Barrière</b> (2 Éther) : +1 Armure pour toi jusqu'à la fin de la scène.</li>
+    <li><b>Lecture de l'éther</b> (2 Éther) : une question au MJ sur une créature, un objet ou un lieu.</li>
+    <li><b>Entrave</b> (2 Éther) : jet d'Éther contre le Niveau de la cible ; elle ne se déplace pas pendant un tour.</li>
+    <li><b>Pas d'éther</b> (2 Éther) : déplacement instantané à courte distance.</li>
+    <li><b>Concentration</b> : entraîné en défense d'Éther.</li>
+  </ul>
+  <h3>Éclaireur</h3>
+  <ul>
+    <li><b>Sens du terrain</b> : entraîné en Perception et en Survie.</li>
+    <li><b>Coup précis</b> (1 Célérité) : attaque facilitée d'un cran.</li>
+    <li><b>Esquive</b> : entraîné en défense de Célérité.</li>
+    <li><b>Débrouille</b> (2 Éther) : tu as ce qu'il faut dans ton sac ; donne un atout à une action.</li>
+    <li><b>Point faible</b> (2 Célérité) : observe un ennemi un tour ; +2 dégâts contre lui jusqu'à la fin du combat.</li>
+    <li><b>Infatigable</b> : +2 à tous tes jets de récupération.</li>
+  </ul>
+  <h3>Stratège</h3>
+  <ul>
+    <li><b>Beau parleur</b> : entraîné dans deux compétences sociales.</li>
+    <li><b>Encouragement</b> (1 Éther) : la prochaine action d'un allié proche est facilitée d'un cran.</li>
+    <li><b>Système D</b> (2 Éther) : une solution de fortune en quelques minutes : piège, barricade, réparation.</li>
+    <li><b>Plan de bataille</b> (2 Éther) : une fois par scène, chaque allié a un atout sur sa première action.</li>
+    <li><b>Diversion</b> (2 Célérité) : jet contre un ennemi de Niveau ≤ ton Rang + 3 ; il perd sa prochaine action.</li>
+    <li><b>Sacoche garnie</b> : tu peux porter 1 Éclat de plus.</li>
+  </ul>
+</section>
+
+<section class="sheet" id="vocations">
+  <div class="chap"><svg viewBox="0 0 56 56" aria-hidden="true"><polygon class="fs st" points="28,4 40,22 34,50 22,50 16,22"/><polygon class="fc" points="28,4 40,22 28,26"/></svg><div><span class="eyebrow">Chapitre 5</span><h2>Les Vocations</h2></div></div>
+  <p>La Vocation est la fin de ta phrase : ce que ton personnage fait d'unique. Il y en a 46, rangées en cinq manières de se battre. Chacune donne trois choses.</p>
+  <ul>
+    <li><b>Une manière de se battre</b> : la Réserve avec laquelle tu attaques, et quatre techniques aux Rangs 1, 2, 4 et 6, communes aux Vocations de la même famille.</li>
+    <li><b>Une capacité signature</b> au Rang 1, toujours disponible.</li>
+    <li><b>Un grand pouvoir</b> au Rang 3, utilisable une fois par scène.</li>
+  </ul>
+  <h3>En première ligne</h3>
+  <p>Tu attires les coups et tu protèges le groupe. Tu attaques avec la Puissance.</p>
+  <ul>
+    <li><b>Rang 1, Provocation</b> (1 Puissance) : un ennemi proche doit t'attaquer à son prochain tour. Ne prend pas ton action.</li>
+    <li><b>Rang 2, Rempart</b> (2 Puissance) : jusqu'à ton prochain tour, les défenses des alliés proches sont facilitées d'un cran.</li>
+    <li><b>Rang 4, Couverture</b> (2 Puissance) : hors de ton tour, prends à ta place un coup qui vient de toucher un allié proche.</li>
+    <li><b>Rang 6, Invulnérabilité</b> (6 Puissance, une fois par scène) : tu ignores tous les dégâts jusqu'à ton prochain tour.</li>
+  </ul>
+  <div class="tbl"><table>
+    <tr><th>Vocation</th><th>Capacité signature, Rang 1</th><th>Grand pouvoir, Rang 3</th></tr>
+    <tr><td>… qui se dresse en rempart</td><td><b>Intervention.</b> Une fois par tour, un allié proche qui rate sa défense prend 2 dégâts de moins.</td><td><b>Rempart de groupe.</b> Pendant un tour, les défenses de tout le groupe sont facilitées de 2 crans.</td></tr>
+    <tr><td>… qui se nourrit du combat</td><td><b>Regain.</b> Chaque attaque qui touche te rend 2 points.</td><td><b>Coup imparable.</b> Une attaque qui touche sans jet, +4 dégâts.</td></tr>
+    <tr><td>… qui fait de l'ombre un bouclier</td><td><b>Écran.</b> 2 Éther : réduis de 3 un coup que tu viens de recevoir.</td><td><b>Dernier souffle.</b> Au moment de tomber À terre, tu restes debout ; tes Réserves à 0 remontent à 3.</td></tr>
+    <tr><td>… qui frappe à la poudre</td><td><b>Charges.</b> Un /random de 15 ou plus en attaque donne une charge (2 max). En dépenser une après une touche : +4 dégâts.</td><td><b>Recharge.</b> Gagne 2 charges d'un coup.</td></tr>
+    <tr><td>… qui ne recule jamais</td><td><b>Dos au mur.</b> Quand une de tes Réserves est sous la moitié, tes défenses sont facilitées d'un cran et tu gagnes +1 Armure.</td><td><b>Inébranlable.</b> Jusqu'à ton prochain tour, aucun coup ne peut te faire tomber À terre : une Réserve qui tomberait à 0 reste à 1.</td></tr>
+    <tr><td>… qui a juré de protéger quelqu'un</td><td><b>Serment.</b> Choisis un allié en début de scène. Tant que tu es proche de lui, ses défenses sont facilitées d'un cran.</td><td><b>Sacrifice.</b> Pendant un tour, tu prends à sa place tous les coups que reçoit un allié proche. Ton Armure s'applique.</td></tr>
+    <tr><td>… qui lève des murs</td><td><b>Muraille.</b> 2 Puissance, une fois par tour, en plus de ton action : un allié proche gagne +2 Armure contre le prochain coup qu'il reçoit.</td><td><b>Forteresse.</b> Pendant un tour, l'allié que tu désignes ne peut subir aucun dégât.</td></tr>
+    <tr><td>… qui rend coup pour coup</td><td><b>Riposte.</b> Une fois par tour, quand tu réussis une défense, l'attaquant prend 1 dégât.</td><td><b>Représailles.</b> Pendant un tour, chaque ennemi qui te touche prend 3 dégâts.</td></tr>
+    <tr><td>… qui fait corps avec la pierre</td><td><b>Peau de pierre.</b> +1 Armure.</td><td><b>Statue.</b> +4 Armure pendant un tour.</td></tr>
+  </table></div>
+  <h3>Au chevet des autres</h3>
+  <p>Tu rends des points et tu relèves tes alliés. Tu attaques avec l'Éther.</p>
+  <ul>
+    <li><b>Rang 1, Soin</b> (2 Éther) : jet d'Éther Difficulté 2. Un allié proche récupère /random 6 points. Chaque Soin déjà reçu par cet allié depuis sa dernière nuit ajoute 1 à la Difficulté.</li>
+    <li><b>Rang 2, Guérison</b> (2 Éther) : retire un état néfaste d'un allié (poison, entrave, cécité, sommeil).</li>
+    <li><b>Rang 4, Soin de zone</b> (5 Éther, une fois par scène) : jet d'Éther Difficulté 3. Chaque allié proche récupère /random 6 points, un seul tirage pour tous.</li>
+    <li><b>Rang 6, Vie</b> (6 Éther, une fois par scène) : relève un allié À terre ou Hors-jeu, qui récupère /random 6 + ton Rang points.</li>
+  </ul>
+  <div class="tbl"><table>
+    <tr><th>Vocation</th><th>Capacité signature, Rang 1</th><th>Grand pouvoir, Rang 3</th></tr>
+    <tr><td>… qui veille sur les siens</td><td><b>Soin renforcé.</b> Tes Soins rendent 2 points de plus.</td><td><b>Grand soin.</b> Rend 8 points à un allié, sans jet.</td></tr>
+    <tr><td>… qui commande un esprit gardien</td><td><b>Compagnon protecteur.</b> 2 Éther, une fois par tour : ton compagnon pose un bouclier de 3 points sur un allié qui n'en a pas.</td><td><b>Bouclier de groupe.</b> Bouclier de 3 points sur chaque allié.</td></tr>
+    <tr><td>… qui lit le destin</td><td><b>Tirage.</b> À chaque tour, /random 3 gratuit pour un allié. 1 : +2 dégâts à sa prochaine attaque. 2 : sa prochaine défense facilitée d'un cran. 3 : il récupère 2 points.</td><td><b>Main du destin.</b> Tu choisis le résultat de ton Tirage et tu l'appliques à tout le groupe.</td></tr>
+    <tr><td>… qui soigne en frappant</td><td><b>Soin protecteur.</b> Chaque Soin réussi pose aussi un bouclier de 3 points sur la cible, et une attaque qui touche rend 2 points à un allié.</td><td><b>Onde de soin.</b> Une attaque qui rend aussi 3 points à chaque allié.</td></tr>
+    <tr><td>… qui brasse des remèdes</td><td><b>Fioles.</b> Deux fioles par scène. En donner une ne prend pas d'action et rend 3 points à un allié proche.</td><td><b>Panacée.</b> Retire tous les états néfastes d'un allié et lui rend 6 points, sans jet.</td></tr>
+    <tr><td>… qui partage sa propre vie</td><td><b>Transfusion.</b> Dépense 2 de tes points pour en rendre 5 à un allié proche, sans jet.</td><td><b>Lien vital.</b> Pendant un tour, tu prends pour toi la moitié des dégâts que subit un allié.</td></tr>
+    <tr><td>… qui prie pour les siens</td><td><b>Bénédiction.</b> Une fois par scène et par allié, cet allié relance un jet de défense raté.</td><td><b>Miracle.</b> Un allié qui tombe À terre se relève aussitôt avec 4 points.</td></tr>
+    <tr><td>… qui chante pour apaiser</td><td><b>Berceuse.</b> À chaque tour, l'allié le plus blessé récupère 1 point.</td><td><b>Hymne.</b> Chaque allié récupère 4 points, sans jet.</td></tr>
+    <tr><td>… qui lit les corps</td><td><b>Diagnostic.</b> Tes Soins sont facilités d'un cran et rendent 1 point de plus.</td><td><b>Chirurgie de guerre.</b> Relève un allié À terre, qui récupère /random 6 + 6 points.</td></tr>
+  </table></div>
+  <h3>Au corps à corps</h3>
+  <p>Tu frappes fort au contact. Tu attaques avec la Puissance.</p>
+  <ul>
+    <li><b>Rang 1, Combo</b> : +2 dégâts si tu attaques la même cible qu'à ton tour précédent.</li>
+    <li><b>Rang 2, Ruée</b> (1 Célérité) : traverse le champ de bataille et attaque dans le même tour.</li>
+    <li><b>Rang 4, Mise à mort</b> (3 Puissance) : +5 dégâts contre une cible mal en point (moitié des PV ou moins).</li>
+    <li><b>Rang 6, Déchaînement</b> (5 Puissance, une fois par scène) : deux attaques ce tour, deux jets séparés.</li>
+  </ul>
+  <div class="tbl"><table>
+    <tr><th>Vocation</th><th>Capacité signature, Rang 1</th><th>Grand pouvoir, Rang 3</th></tr>
+    <tr><td>… qui n'a besoin d'aucune arme</td><td><b>Arme légère experte.</b> Tes armes légères, poings compris, font 4 dégâts au lieu de 2 et gardent leur cran de facilité.</td><td><b>Coup puissant.</b> +6 dégâts sur une attaque.</td></tr>
+    <tr><td>… qui fond du ciel</td><td><b>Bond.</b> 1 Célérité : +1 dégât, et ta prochaine défense est facilitée d'un cran.</td><td><b>Perce-armure.</b> +4 dégâts, Armure ignorée.</td></tr>
+    <tr><td>… qui frappe depuis l'ombre</td><td><b>Opportuniste.</b> +2 dégâts contre un ennemi occupé par un autre que toi.</td><td><b>Ouverture.</b> La prochaine attaque de chaque allié est facilitée d'un cran.</td></tr>
+    <tr><td>… qui attend l'instant parfait</td><td><b>Élan.</b> Chaque touche donne un jeton. À 2 jetons, la touche suivante fait +5 dégâts et les consomme.</td><td><b>Parade parfaite.</b> Annule un coup que tu viens de recevoir.</td></tr>
+    <tr><td>… qui moissonne les âmes</td><td><b>Surcharge.</b> 2 Éther : +2 dégâts sur une attaque.</td><td><b>Frappe vampirique.</b> +5 dégâts et 3 points récupérés.</td></tr>
+    <tr><td>… qui manie deux lames</td><td><b>Coup du sort.</b> +3 dégâts si le /random qui touche est pair.</td><td><b>Frappe assurée.</b> Une attaque facilitée d'un cran dont le bonus de Coup du sort est garanti.</td></tr>
+    <tr><td>… qui entre en rage</td><td><b>Rage.</b> +2 dégâts quand une de tes Réserves est sous la moitié.</td><td><b>Furie.</b> +3 dégâts jusqu'à la fin du combat, mais tes défenses sont compliquées d'un cran.</td></tr>
+    <tr><td>… qui chasse les monstres</td><td><b>Proie.</b> +2 dégâts contre l'ennemi du plus haut Niveau présent.</td><td><b>Hallali.</b> +8 dégâts contre une cible à la moitié de ses PV ou moins.</td></tr>
+    <tr><td>… qui frappe et disparaît</td><td><b>Insaisissable.</b> Après une attaque qui touche, ta prochaine défense est facilitée d'un cran.</td><td><b>Volte.</b> Esquive sans jet un coup que tu viens de recevoir et riposte par une attaque gratuite.</td></tr>
+    <tr><td>… qui manie une arme démesurée</td><td><b>Arme démesurée.</b> +2 dégâts, mais tes défenses sont compliquées d'un cran.</td><td><b>Fauchage.</b> Une attaque qui touche tous les ennemis au contact, un seul jet.</td></tr>
+    <tr><td>… qui cherche le duel</td><td><b>Défi.</b> Désigne un ennemi. Tes défenses contre lui sont facilitées d'un cran.</td><td><b>Botte secrète.</b> Une attaque facilitée de 2 crans, +2 dégâts.</td></tr>
+  </table></div>
+  <h3>À distance</h3>
+  <p>Tu frappes de loin et tu soutiens les autres. Tu attaques avec la Célérité.</p>
+  <ul>
+    <li><b>Rang 1, Harcèlement</b> : attaque facilitée d'un cran contre un ennemi déjà engagé au contact par un allié.</li>
+    <li><b>Rang 2, Soutien</b> (2 Célérité) : un allié fait +2 dégâts jusqu'à ton prochain tour. Ne prend pas ton action.</li>
+    <li><b>Rang 4, Tir entravant</b> (3 Célérité) : en plus des dégâts, les défenses contre la cible sont facilitées d'un cran pendant un tour.</li>
+    <li><b>Rang 6, Final</b> (5 Célérité, une fois par scène) : la prochaine action de chaque allié est facilitée de deux crans.</li>
+  </ul>
+  <div class="tbl"><table>
+    <tr><th>Vocation</th><th>Capacité signature, Rang 1</th><th>Grand pouvoir, Rang 3</th></tr>
+    <tr><td>… qui galvanise par son chant</td><td><b>Aura.</b> Tant que tu n'es pas À terre, chaque allié fait +1 dégât.</td><td><b>Crescendo.</b> Ton Aura passe à +3 pendant un tour.</td></tr>
+    <tr><td>… qui construit des machines</td><td><b>Automate.</b> 3 Célérité, une fois par scène : 2 dégâts automatiques par tour pendant 3 tours.</td><td><b>Double action.</b> Deux attaques dans le même tour.</td></tr>
+    <tr><td>… qui danse avec un partenaire</td><td><b>Binôme.</b> Choisis un allié. Quand tu touches, sa prochaine attaque fait +3 dégâts.</td><td><b>Voile.</b> Le groupe prend 2 dégâts de moins sur chaque coup pendant un tour.</td></tr>
+    <tr><td>… qui ne rate jamais sa cible</td><td><b>Visée.</b> Si tu ne t'es pas déplacé ce tour, ton attaque est facilitée d'un cran.</td><td><b>Tir parfait.</b> Un tir qui touche sans jet, Armure ignorée.</td></tr>
+    <tr><td>… qui pose des pièges</td><td><b>Piège.</b> 2 Célérité, une fois par tour, en plus de ton action : le premier ennemi qui attaque un allié au contact prend 2 dégâts.</td><td><b>Terrain piégé.</b> Pendant un tour, chaque ennemi qui attaque au contact prend 3 dégâts.</td></tr>
+    <tr><td>… qui dresse une bête</td><td><b>Bête dressée.</b> Ta bête mord la cible que tu touches : +2 dégâts.</td><td><b>Curée.</b> Ta bête plaque un ennemi. Pendant un tour, toutes les défenses contre lui sont facilitées de 2 crans.</td></tr>
+    <tr><td>… qui lance tout ce qui lui tombe sous la main</td><td><b>Projectiles.</b> Quand tu touches, 1 dégât à chaque autre ennemi proche. Si ta cible est seule, +1 dégât.</td><td><b>Bombardement.</b> 4 dégâts automatiques à tous les ennemis, en plus de ton action.</td></tr>
+    <tr><td>… qui mène les autres</td><td><b>Ordre.</b> À chaque tour, en plus de ton action, la prochaine action d'un allié proche est facilitée d'un cran.</td><td><b>À mon signal.</b> Un allié agit une seconde fois ce tour.</td></tr>
+  </table></div>
+  <h3>Par l'éther</h3>
+  <p>Tu lances des sorts. Tu attaques avec l'Éther.</p>
+  <ul>
+    <li><b>Rang 1, Affinité</b> : choisis un élément. Tes sorts de cet élément font +1 dégât.</li>
+    <li><b>Rang 2, Incantation posée</b> : tes sorts font +3 dégâts à chaque tour où tu ne te déplaces pas.</li>
+    <li><b>Rang 4, Déflagration de zone</b> (4 Éther) : ton sort touche tous les ennemis d'une zone, un seul jet contre le Niveau le plus haut.</li>
+    <li><b>Rang 6, Cataclysme</b> (7 Éther, une fois par scène) : 10 dégâts à une cible, Armure ignorée.</li>
+  </ul>
+  <div class="tbl"><table>
+    <tr><th>Vocation</th><th>Capacité signature, Rang 1</th><th>Grand pouvoir, Rang 3</th></tr>
+    <tr><td>… qui porte un halo de feu</td><td><b>Montée en puissance.</b> +2 dégâts par attaque consécutive du même type, jusqu'à +4. Retombe à 0 si tu fais autre chose.</td><td><b>Déflagration.</b> À +4 de Montée en puissance : +8 dégâts de plus, puis retour à 0.</td></tr>
+    <tr><td>… qui commande un familier</td><td><b>Compagnon à formes.</b> Ton compagnon prend une forme par tour. Offensive : +2 dégâts à ton attaque. Défensive : bouclier de 2 points sur un allié. Dispersée : ton attaque touche une seconde cible pour 2 dégâts.</td><td><b>Frappe de zone.</b> 3 dégâts automatiques à tous les ennemis, en plus de ton action.</td></tr>
+    <tr><td>… qui mêle la lame et le sort</td><td><b>Double style.</b> Chaque attaque à distance lancée donne 1 point (2 max). À 2 points, tu peux fondre au contact : attaque facilitée d'un cran, +6 dégâts, puis recul gratuit. Tu connais aussi Soin, en Difficulté 3.</td><td><b>Relève.</b> Relève un allié À terre, qui récupère /random 6 + son Rang points.</td></tr>
+    <tr><td>… qui peint ses sortilèges</td><td><b>Préparations.</b> Une fois par scène chacune. La première : +3 dégâts sur une attaque. La seconde : tout le groupe fait +1 dégât pendant un tour.</td><td><b>Coup imparable.</b> Une attaque qui touche sans jet, +4 dégâts.</td></tr>
+    <tr><td>… qui commande aux tempêtes</td><td><b>Arc électrique.</b> Quand ton sort touche, 3 dégâts à un second ennemi proche. Si ta cible est seule, +1 dégât.</td><td><b>Foudre en chaîne.</b> 4 dégâts automatiques à tous les ennemis, en plus de ton action.</td></tr>
+    <tr><td>… qui tisse des illusions</td><td><b>Leurre.</b> 2 Éther, une fois par tour, en plus de ton action : la prochaine défense d'un allié, ou la tienne, est facilitée de 2 crans.</td><td><b>Mirage.</b> Pendant un tour, chaque ennemi rate sa première attaque.</td></tr>
+    <tr><td>… qui paie ses sorts de son sang</td><td><b>Pacte de sang.</b> Dépense 1 point de Puissance ou de Célérité : +2 dégâts sur un sort.</td><td><b>Offrande.</b> Perds 3 points : +6 dégâts sur un sort.</td></tr>
+    <tr><td>… qui gèle ce qu'il touche</td><td><b>Givre.</b> Un ennemi touché par ton sort fait 2 dégâts de moins à sa prochaine attaque.</td><td><b>Prison de glace.</b> Un ennemi fait moitié dégâts pendant un tour.</td></tr>
+    <tr><td>… qui vole la force des autres</td><td><b>Siphon.</b> Quand ton sort touche, tu récupères 2 points.</td><td><b>Drain.</b> Ton sort ignore l'Armure et te rend autant de points qu'il inflige de dégâts.</td></tr>
+  </table></div>
+  <h3>Compagnons et boucliers</h3>
+  <figure>
+    <svg viewBox="0 0 640 150" role="img" aria-label="Un compagnon à trois formes : offensive, défensive, dispersée">
+      <circle class="fs st" cx="320" cy="60" r="26"/><circle class="fc" cx="320" cy="60" r="9"/>
+      <line class="st" x1="294" y1="60" x2="150" y2="60"/><line class="st" x1="346" y1="60" x2="490" y2="60"/><line class="st" x1="320" y1="86" x2="320" y2="104"/>
+      <polygon class="fc st" points="110,60 150,44 150,76"/><text x="120" y="100" text-anchor="middle">Offensive</text><text class="s" x="120" y="116" text-anchor="middle">+2 dégâts</text>
+      <path class="fs st" d="M490 40h40v22c0 12-20 20-20 20s-20-8-20-20z"/><text x="510" y="104" text-anchor="middle">Défensive</text><text class="s" x="510" y="120" text-anchor="middle">bouclier de 2</text>
+      <text x="320" y="120" text-anchor="middle">Dispersée</text><text class="s" x="320" y="136" text-anchor="middle">seconde cible, 2 dégâts</text>
+    </svg>
+    <figcaption>Fée, carbuncle, drone ou esprit : le compagnon change de forme à chaque tour, au choix du joueur.</figcaption>
+  </figure>
+  <p>Un compagnon n'a ni Réserves ni jet. C'est un effet automatique placé sur le terrain, qui agit en plus de ton action. Il ne peut pas être ciblé et disparaît si tu es À terre.</p>
+  <p>Un bouclier absorbe les dégâts avant les Réserves et ne se cumule pas avec un autre : on garde le plus fort.</p>
+</section>
+
+<section class="sheet" id="surmesure">
+  <div class="chap"><svg viewBox="0 0 56 56" aria-hidden="true"><rect class="fs st" x="8" y="8" width="26" height="36"/><rect class="fp st" x="22" y="14" width="26" height="36"/><line class="st" x1="27" y1="24" x2="43" y2="24"/><line class="st" x1="27" y1="31" x2="43" y2="31"/><line class="st" x1="27" y1="38" x2="38" y2="38"/></svg><div><span class="eyebrow">Chapitre 6</span><h2>Personnaliser sa Vocation</h2></div></div>
+  <p>Une Vocation garde toujours ses chiffres, mais tu peux la faire tienne de deux façons.</p>
+  <h3>La reformuler</h3>
+  <p>Change les mots, garde les capacités. « qui commande un familier » devient « qui commande un drone de Solution Neuf » ou « qui mène une meute de loups ». Tu peux aussi renommer et décrire chaque capacité. Sur ta fiche, garde la phrase d'origine entre parenthèses.</p>
+  <h3>La composer sur mesure</h3>
+  <p>Si aucune des 46 ne convient, assemble la tienne.</p>
+  <ol>
+    <li>Choisis une <b>manière de se battre</b> : elle donne ta Réserve d'attaque et les quatre techniques.</li>
+    <li>Prends la <b>capacité signature</b> de n'importe quelle Vocation.</li>
+    <li>Prends le <b>grand pouvoir</b> de n'importe quelle Vocation.</li>
+    <li>Écris ta phrase.</li>
+  </ol>
+  <p>Deux limites. Soin renforcé, Soin protecteur et Diagnostic demandent d'avoir Soin, donc la manière « Au chevet des autres ». Sept grands pouvoirs ne marchent qu'avec leur signature : Curée (Bête dressée), Bouclier de groupe (Compagnon protecteur), Recharge (Charges), Déflagration (Montée en puissance), Frappe assurée (Coup du sort), Crescendo (Aura) et Main du destin (Tirage).</p>
+  <div class="box why"><b class="t">Ce qui ne change jamais</b><p>Le coût, les dégâts, la durée et la limite d'une fois par scène. Tu inventes les mots, pas les chiffres.</p></div>
+  <h3>Trois exemples</h3>
+  <div class="cards">
+    <div class="card"><h3>Technomancienne de Solution Neuf</h3><p class="ph">Je suis une Arcaniste Ingénieuse qui commande un drone.</p><dl><dt>Origine</dt><dd>… qui commande un familier</dd><dt>Manière</dt><dd>Par l'éther</dd><dt>Signature</dt><dd>Compagnon à formes : un drone à modules, canon, champ de force, tir en arc</dd><dt>Pouvoir</dt><dd>Frappe de zone : une frappe orbitale</dd></dl></div>
+    <div class="card"><h3>Chevalier-apothicaire</h3><p class="ph">Je suis un Bretteur Honorable qui soigne avec ses fioles.</p><dl><dt>Origine</dt><dd>Sur mesure</dd><dt>Manière</dt><dd>En première ligne</dd><dt>Signature</dt><dd>Tirage : une fiole attrapée au hasard dans sa sacoche</dd><dt>Pouvoir</dt><dd>Grand soin : son élixir de réserve</dd></dl></div>
+    <div class="card"><h3>Chasseuse de primes</h3><p class="ph">Je suis une Éclaireuse Méfiante qui traque ses cibles pour la prime.</p><dl><dt>Origine</dt><dd>Sur mesure</dd><dt>Manière</dt><dd>À distance</dd><dt>Signature</dt><dd>Opportuniste : un tir dans le dos d'une cible distraite</dd><dt>Pouvoir</dt><dd>Ouverture : une fusée éclairante qui expose l'ennemi</dd></dl></div>
+  </div>
+  <h3>Retrouver un job de FF14</h3>
+  <p>Vingt et une Vocations correspondent à un job du jeu. Pour jouer simplement ton job, prends la sienne.</p>
+  <div class="tbl"><table>
+    <tr><th>Job</th><th>Vocation</th><th>Manière de se battre</th></tr>
+    <tr><td>Paladin</td><td>… qui se dresse en rempart</td><td>En première ligne</td></tr>
+    <tr><td>Guerrier</td><td>… qui se nourrit du combat</td><td>En première ligne</td></tr>
+    <tr><td>Chevalier noir</td><td>… qui fait de l'ombre un bouclier</td><td>En première ligne</td></tr>
+    <tr><td>Pistosabreur</td><td>… qui frappe à la poudre</td><td>En première ligne</td></tr>
+    <tr><td>Mage blanc</td><td>… qui veille sur les siens</td><td>Au chevet des autres</td></tr>
+    <tr><td>Érudit</td><td>… qui commande un esprit gardien</td><td>Au chevet des autres</td></tr>
+    <tr><td>Astromancien</td><td>… qui lit le destin</td><td>Au chevet des autres</td></tr>
+    <tr><td>Sage</td><td>… qui soigne en frappant</td><td>Au chevet des autres</td></tr>
+    <tr><td>Moine</td><td>… qui n'a besoin d'aucune arme</td><td>Au corps à corps</td></tr>
+    <tr><td>Chevalier dragon</td><td>… qui fond du ciel</td><td>Au corps à corps</td></tr>
+    <tr><td>Ninja</td><td>… qui frappe depuis l'ombre</td><td>Au corps à corps</td></tr>
+    <tr><td>Samouraï</td><td>… qui attend l'instant parfait</td><td>Au corps à corps</td></tr>
+    <tr><td>Faucheur</td><td>… qui moissonne les âmes</td><td>Au corps à corps</td></tr>
+    <tr><td>Rôdeur vipère</td><td>… qui manie deux lames</td><td>Au corps à corps</td></tr>
+    <tr><td>Barde</td><td>… qui galvanise par son chant</td><td>À distance</td></tr>
+    <tr><td>Machiniste</td><td>… qui construit des machines</td><td>À distance</td></tr>
+    <tr><td>Danseur</td><td>… qui danse avec un partenaire</td><td>À distance</td></tr>
+    <tr><td>Mage noir</td><td>… qui porte un halo de feu</td><td>Par l'éther</td></tr>
+    <tr><td>Invocateur</td><td>… qui commande un familier</td><td>Par l'éther</td></tr>
+    <tr><td>Mage rouge</td><td>… qui mêle la lame et le sort</td><td>Par l'éther</td></tr>
+    <tr><td>Pictomancien</td><td>… qui peint ses sortilèges</td><td>Par l'éther</td></tr>
+  </table></div>
+</section>
+
+<section class="sheet" id="combat">
+  <div class="chap"><svg viewBox="0 0 56 56" aria-hidden="true"><line class="st" x1="10" y1="46" x2="44" y2="12"/><line class="st" x1="46" y1="46" x2="12" y2="12"/><polygon class="fc" points="44,12 48,8 47,16"/><polygon class="fc" points="12,12 8,8 9,16"/><circle class="fs st" cx="28" cy="29" r="5"/></svg><div><span class="eyebrow">Chapitre 7</span><h2>Combat et blessures</h2></div></div>
+  <p>Un tour se joue en deux temps : les joueurs agissent, puis les ennemis attaquent. Les joueurs lancent dans les deux cas, le MJ jamais.</p>
+  <figure>
+    <svg viewBox="0 0 640 110" role="img" aria-label="Déroulé d'un combat : initiative, tour des joueurs, tour des ennemis, puis on recommence">
+      <rect class="fs st" x="10" y="30" width="150" height="46"/><text x="85" y="50" text-anchor="middle">Initiative</text><text class="s" x="85" y="66" text-anchor="middle">jet de Célérité</text>
+      <rect class="fs st" x="230" y="30" width="170" height="46"/><text x="315" y="50" text-anchor="middle">Tour des joueurs</text><text class="s" x="315" y="66" text-anchor="middle">une action chacun</text>
+      <rect class="fs st" x="470" y="30" width="160" height="46"/><text x="550" y="50" text-anchor="middle">Tour des ennemis</text><text class="s" x="550" y="66" text-anchor="middle">les joueurs se défendent</text>
+      <line class="st" x1="160" y1="53" x2="222" y2="53"/><polygon class="fi" points="230,53 220,48 220,58"/>
+      <line class="st" x1="400" y1="53" x2="462" y2="53"/><polygon class="fi" points="470,53 460,48 460,58"/>
+      <path class="st" d="M550 76v18H315V84"/><polygon class="fi" points="315,76 310,86 320,86"/>
+    </svg>
+    <figcaption>Ceux qui réussissent leur jet d'initiative jouent un tour gratuit avant tout le monde.</figcaption>
+  </figure>
+  <ol>
+    <li><b>Initiative.</b> Jet de Célérité contre le Niveau de l'ennemi le plus dangereux.</li>
+    <li><b>Ton tour.</b> Une action et un déplacement court. Les joueurs agissent dans l'ordre qu'ils veulent.</li>
+    <li><b>Attaquer.</b> Jet contre le Niveau de la cible, avec la Réserve de ta Vocation. Réussite : les dégâts de ton arme, moins l'Armure de la cible.</li>
+    <li><b>Te défendre.</b> Jet contre le Niveau de l'attaquant : Célérité pour esquiver, Puissance pour parer, Éther pour résister à un sort. Échec : ses dégâts, moins ton Armure.</li>
+    <li><b>Dégâts reçus.</b> Ils se retirent de la Puissance, puis de la Célérité, puis de l'Éther.</li>
+  </ol>
+  <p>Trois distances suffisent : au contact, proche (un déplacement court), loin (un tour entier pour s'y rendre).</p>
+  <div class="box"><b class="t">Exemple de tour</b><p>Yselle, qui se dresse en rempart, et Kael, qui porte un halo de feu, affrontent un centurion de Niveau 4 : seuil 12, 4 dégâts, 12 PV.</p><p>Yselle utilise Provocation, puis attaque : son <code>/random 20</code> donne 8, raté. Kael lance un sort avec un niveau d'Effort : seuil 9, il obtient 17. Touché, 4 dégâts + 1 ; il reste 7 PV au centurion.</p><p>Le centurion frappe Yselle. Elle pare avec Garde : seuil 9, elle obtient 6, raté. Elle perd 4 − 3 d'Armure = 1 point de Puissance.</p></div>
+  <h3>Blessures</h3>
+  <div class="tbl"><table>
+    <tr><th>État</th><th>Quand</th><th>Effet</th></tr>
+    <tr><td>En forme</td><td>Aucune Réserve à 0</td><td>Aucun</td></tr>
+    <tr><td>Affaibli</td><td>1 Réserve à 0</td><td>L'Effort coûte 1 de plus par niveau ; de 17 à 20, seulement +1 dégât</td></tr>
+    <tr><td>À terre</td><td>2 Réserves à 0</td><td>Tu ne peux que ramper et parler</td></tr>
+    <tr><td>Hors-jeu</td><td>3 Réserves à 0</td><td>Tu quittes la scène : inconscient, capturé ou gravement blessé</td></tr>
+  </table></div>
+  <p>La mort d'un personnage ne se décide jamais aux dés : seulement d'un commun accord entre le joueur et le MJ.</p>
+  <h3>Récupération</h3>
+  <p>Lance <code>/random 6</code>, ajoute ton Rang, et répartis les points entre tes Réserves. Tu as quatre jets par jour, chacun plus long que le précédent : une action, 10 minutes, 1 heure, une nuit de repos. Après la nuit, les quatre redeviennent disponibles.</p>
+  <h3>Éclats</h3>
+  <p>Objets à usage unique. Un personnage en porte 2 au maximum, et en utiliser un prend une action. Le MJ en distribue comme butin, au choix ou avec <code>/random 10</code>.</p>
+  <div class="tbl"><table>
+    <tr><th>/random 10</th><th>Éclat</th><th>Effet</th></tr>
+    <tr><td>1</td><td>Potion</td><td>Rend 6 points de Puissance</td></tr>
+    <tr><td>2</td><td>Éther</td><td>Rend 6 points d'Éther</td></tr>
+    <tr><td>3</td><td>Élixir</td><td>Rend 4 points à chaque Réserve</td></tr>
+    <tr><td>4</td><td>Queue de phénix</td><td>Relève un allié ; une de ses Réserves remonte à 4</td></tr>
+    <tr><td>5</td><td>Cristal de feu</td><td>6 dégâts à tous les ennemis d'une zone, sans jet</td></tr>
+    <tr><td>6</td><td>Cristal de glace</td><td>Immobilise une cible pendant un tour, sans jet</td></tr>
+    <tr><td>7</td><td>Cristal de vent</td><td>Une action de Célérité facilitée de 2 crans</td></tr>
+    <tr><td>8</td><td>Cristal de terre</td><td>+2 Armure jusqu'à la fin de la scène</td></tr>
+    <tr><td>9</td><td>Mémoquartz allagois</td><td>Une question au MJ sur le lieu ou l'énigme en cours</td></tr>
+    <tr><td>10</td><td>Matéria fêlée</td><td>Un niveau d'Effort gratuit sur un jet</td></tr>
+  </table></div>
+</section>
+
+<section class="sheet" id="progression">
+  <div class="chap"><svg viewBox="0 0 56 56" aria-hidden="true"><rect class="fs st" x="6" y="38" width="10" height="12"/><rect class="fs st" x="18" y="30" width="10" height="20"/><rect class="fs st" x="30" y="20" width="10" height="30"/><rect class="fc st" x="42" y="8" width="10" height="42"/></svg><div><span class="eyebrow">Chapitre 8</span><h2>Progression</h2></div></div>
+  <p>Un personnage monte de Rang tous les 16 XP : quatre progrès à 4 XP chacun, puis le Rang suivant. Il y a 6 Rangs.</p>
+  <div class="tbl"><table>
+    <tr><th>Gagner des XP</th><th>XP</th></tr>
+    <tr><td>Fin d'une séance d'aventure</td><td>2</td></tr>
+    <tr><td>Objectif majeur, découverte, beau moment de RP</td><td>+1 à +2</td></tr>
+    <tr><td>Intrusion du MJ acceptée</td><td>1 pour toi + 1 à offrir</td></tr>
+  </table></div>
+  <div class="tbl"><table>
+    <tr><th>Dépenser des XP</th><th>Coût</th></tr>
+    <tr><td>Relancer un de tes jets et garder le meilleur</td><td>1</td></tr>
+    <tr><td>Refuser une intrusion du MJ</td><td>1</td></tr>
+    <tr><td>Acheter un progrès</td><td>4</td></tr>
+  </table></div>
+  <h3>Les quatre progrès</h3>
+  <p>Tu dois acheter un de chaque, dans l'ordre que tu veux, avant de changer de Rang.</p>
+  <ul>
+    <li><b>Réserves</b> : +4 points à répartir dans tes maximums.</li>
+    <li><b>Maîtrise</b> : +1 dans une Réserve.</li>
+    <li><b>Effort</b> : +1.</li>
+    <li><b>Compétence</b> : une nouvelle compétence entraînée, ou une entraînée qui devient spécialisée.</li>
+  </ul>
+  <div class="box why"><b class="t">Rythme</b><p>À 3 XP par séance en moyenne, un Rang prend 5 à 6 séances et le Rang 6 arrive après 80 XP, soit environ 27 séances. Pour une CL qui joue moins souvent, le MJ peut donner 4 XP par séance.</p></div>
+  <h3>Intrusions du MJ</h3>
+  <p>Le MJ propose une complication à un joueur : l'arme se coince, des renforts arrivent, le pont cède. S'il accepte, il gagne 1 XP et en offre 1 à un autre joueur. S'il refuse, il paie 1 XP. Sur un 1 au /random, l'intrusion est gratuite et ne se refuse pas.</p>
+  <h3>Transcendance (optionnel)</h3>
+  <p>Le groupe partage une jauge de 3 segments. Elle gagne 1 segment à chaque 19 ou 20 au /random et à chaque intrusion acceptée. À 3 segments, un joueur la déclenche à son tour : l'effet réussit sans jet et la jauge retombe à 0.</p>
+  <div class="tbl"><table>
+    <tr><th>Vocation du déclencheur</th><th>Effet</th></tr>
+    <tr><td>En première ligne</td><td>Le groupe ne subit aucun dégât jusqu'au prochain tour des joueurs</td></tr>
+    <tr><td>Au chevet des autres</td><td>Chaque allié récupère <code>/random 6</code> + son Rang ; les alliés à terre se relèvent</td></tr>
+    <tr><td>Les trois autres familles</td><td>12 dégâts à une cible, ou 6 à tous les ennemis, Armure ignorée</td></tr>
+  </table></div>
+</section>
+
+<section class="sheet" id="mj">
+  <div class="chap"><svg viewBox="0 0 56 56" aria-hidden="true"><path class="fs st" d="M8 14h40v30H8z"/><path class="st" d="M8 14l20 14 20-14"/><circle class="fc" cx="28" cy="34" r="5"/></svg><div><span class="eyebrow">Chapitre 9</span><h2>Le coin du MJ</h2></div></div>
+  <p>Le MJ n'a qu'un chiffre à choisir par obstacle ou par ennemi, et il l'annonce avant le jet. Un ennemi de Niveau N se touche au seuil N × 3, inflige N dégâts et a N × 3 PV.</p>
+  <div class="tbl"><table>
+    <tr><th>Niveau</th><th>Seuil</th><th>Dégâts</th><th>PV</th><th>Exemples</th></tr>
+    <tr><td>1</td><td>3</td><td>1</td><td>3</td><td>Vermine, bestiole des plaines</td></tr>
+    <tr><td>2</td><td>6</td><td>2</td><td>6</td><td>Brigand, gobelin</td></tr>
+    <tr><td>3</td><td>9</td><td>3</td><td>9</td><td>Soldat impérial, loup</td></tr>
+    <tr><td>4</td><td>12</td><td>4</td><td>12</td><td>Centurion, morbol</td></tr>
+    <tr><td>5</td><td>15</td><td>5</td><td>15</td><td>Chimère, mage renégat</td></tr>
+    <tr><td>6</td><td>18</td><td>6</td><td>18</td><td>Béhémoth</td></tr>
+    <tr><td>7</td><td>21</td><td>7</td><td>21</td><td>Dragon adulte, Primordial</td></tr>
+    <tr><td>8</td><td>24</td><td>8</td><td>24</td><td>Primordial déchaîné : combat à préparer</td></tr>
+  </table></div>
+  <h3>Construire un boss</h3>
+  <ul>
+    <li><b>PV</b> = Niveau × 2 × nombre de joueurs. <b>Dégâts</b> = Niveau + 2.</li>
+    <li>Chaque tour, en plus de son attaque, <b>une attaque de zone</b> que tous les joueurs doivent défendre. Sans elle, le tank encaisse tout et le combat n'a aucun danger.</li>
+    <li><b>Meute</b> : quatre ennemis identiques ou plus se jouent comme un seul ennemi d'un Niveau au-dessus.</li>
+  </ul>
+  <figure>
+    <svg viewBox="0 0 640 210" role="img" aria-label="Taux de victoire simulé contre le boss conseillé, du Rang 1 au Rang 6">
+      <line class="st" x1="60" y1="20" x2="60" y2="160"/><line class="st" x1="60" y1="160" x2="620" y2="160"/>
+      <text class="s" x="52" y="164" text-anchor="end">0 %</text><text class="s" x="52" y="94" text-anchor="end">50 %</text><text class="s" x="52" y="24" text-anchor="end">100 %</text>
+      <line stroke="var(--rule)" x1="60" y1="90" x2="620" y2="90"/><line stroke="var(--rule)" x1="60" y1="20" x2="620" y2="20"/>
+      <g><rect class="fc" x="85" y="22.8" width="50" height="137.2"/><text x="110" y="16" text-anchor="middle">98</text><text x="110" y="178" text-anchor="middle">Rang 1</text><text class="s" x="110" y="194" text-anchor="middle">Niv. 5</text></g>
+      <g><rect class="fc" x="178" y="20" width="50" height="140"/><text x="203" y="16" text-anchor="middle">100</text><text x="203" y="178" text-anchor="middle">Rang 2</text><text class="s" x="203" y="194" text-anchor="middle">Niv. 5</text></g>
+      <g><rect class="fc" x="271" y="29.8" width="50" height="130.2"/><text x="296" y="24" text-anchor="middle">93</text><text x="296" y="178" text-anchor="middle">Rang 3</text><text class="s" x="296" y="194" text-anchor="middle">Niv. 6</text></g>
+      <g><rect class="fc" x="364" y="21.4" width="50" height="138.6"/><text x="389" y="16" text-anchor="middle">99</text><text x="389" y="178" text-anchor="middle">Rang 4</text><text class="s" x="389" y="194" text-anchor="middle">Niv. 6</text></g>
+      <g><rect class="fc" x="457" y="32.6" width="50" height="127.4"/><text x="482" y="27" text-anchor="middle">91</text><text x="482" y="178" text-anchor="middle">Rang 5</text><text class="s" x="482" y="194" text-anchor="middle">Niv. 7</text></g>
+      <g><rect class="fc" x="550" y="22.8" width="50" height="137.2"/><text x="575" y="16" text-anchor="middle">98</text><text x="575" y="178" text-anchor="middle">Rang 6</text><text class="s" x="575" y="194" text-anchor="middle">Niv. 7</text></g>
+    </svg>
+    <figcaption>Victoires simulées en pourcentage, groupe de 4 sans capacités signature ni Éclats, contre le boss conseillé pour chaque Rang. Les combats durent 2 à 4 tours.</figcaption>
+  </figure>
+  <div class="box why"><b class="t">Le Niveau est une falaise</b><p>Un Niveau de moins et le combat devient une promenade, un de plus et le groupe perd presque à coup sûr. Pour un combat plus dur, mieux vaut ajouter des sbires ou des PV que monter le Niveau.</p></div>
+  <h3>Repères de rôle</h3>
+  <p>Pour préparer une rencontre, les habitudes du jeu restent valables : les Vocations « En première ligne » jouent le tank, celles « Au chevet des autres » le soigneur, et les trois autres familles les DPS.</p>
+  <h3>À 3 joueurs</h3>
+  <p>Les sbires seuls ne menacent pas un groupe de 3 : ils servent à l'user avant un boss. Le format tendu est le boss accompagné de 2 sbires de Niveau 3.</p>
+  <div class="tbl"><table>
+    <tr><th>Groupe de 3</th><th>Boss seul</th><th>Boss + 2 sbires</th></tr>
+    <tr><td>Tank, Soigneur, DPS</td><td>97 à 100 %</td><td>88 à 96 %</td></tr>
+    <tr><td>Tank et 2 DPS</td><td>100 %</td><td>97 à 98 %</td></tr>
+    <tr><td>3 DPS</td><td>98 à 99 %</td><td>83 à 95 %</td></tr>
+    <tr><td>Sans tank</td><td>90 à 95 %</td><td>68 à 78 %</td></tr>
+  </table></div>
+  <p>Dans ce système, tuer vite vaut mieux que tenir. Un groupe sans soigneur gagne aussi souvent qu'un groupe classique, donc le MJ n'a pas à en exiger un. Le tank, lui, compte vraiment quand les ennemis sont nombreux.</p>
+  <h3>Valider une Vocation</h3>
+  <ul>
+    <li>Une seule Vocation par personnage. Les 46 ont été simulées une à une : 91 à 100 % de victoires contre le boss conseillé pour le Rang.</li>
+    <li>Une reformulation ne change que les mots. Le MJ valide la phrase et la description, pas les chiffres : ils sont déjà testés.</li>
+    <li>Une Vocation sur mesure respecte les deux limites du chapitre 6. Les mélanges entre familles ont été simulés : 97 à 100 % de victoires au Rang 1, 93 à 98 % au Rang 3.</li>
+    <li>Un effet inventé doit se ramener à une capacité existante. Sinon le MJ le refuse ou le teste d'abord sur une séance.</li>
+    <li>Changer de Vocation est possible entre deux séances, avec l'accord du MJ.</li>
+  </ul>
+</section>
+
+<section class="sheet" id="fiche">
+  <div class="chap"><svg viewBox="0 0 56 56" aria-hidden="true"><rect class="fs st" x="12" y="6" width="32" height="44"/><line class="st" x1="18" y1="16" x2="38" y2="16"/><line class="st" x1="18" y1="24" x2="38" y2="24"/><line class="st" x1="18" y1="32" x2="30" y2="32"/><rect class="fc" x="18" y="38" width="6" height="6"/></svg><div><span class="eyebrow">Chapitre 10</span><h2>Fiche de personnage</h2></div></div>
+  <p>La fiche se copie telle quelle dans un message Discord. Si tu reformules ta Vocation, garde la phrase d'origine entre parenthèses : le MJ retrouve ses capacités en un coup d'œil.</p>
+<pre>**Nom :**
+*Je suis un·e [Voie] [Tempérament] qui [Vocation].*
+**Peuple :**   |   **Rang :** 1   |   **XP :** 0
+
+**Réserves** (actuel / max)
+Puissance : __ / __   |   Maîtrise : 0
+Célérité : __ / __   |   Maîtrise : 0
+Éther : __ / __   |   Maîtrise : 0
+**Effort :** 1
+
+**Arme :** ______ (__ dégâts)   |   **Armure :** __   |   **Bouclier :** oui / non
+**Compétences :** (E = entraîné, S = spécialisé)
+**Point faible :**
+
+**Aptitudes de Voie :**
+**Vocation :** ma phrase (phrase d'origine) · j'attaque en ______
+&gt; Signature :
+&gt; Grand pouvoir (Rang 3) :   ☐ utilisé
+&gt; Techniques :
+
+**Éclats (2 max) :**
+**Récupérations :** ☐ action  ☐ 10 min  ☐ 1 h  ☐ nuit
+**Progrès du Rang :** ☐ Réserves  ☐ Maîtrise  ☐ Effort  ☐ Compétence</pre>
+  <h3>En jeu</h3>
+  <p>Avant de lancer, écris en une ligne ce que tu fais et ton seuil final, puis lance. Le MJ n'a plus qu'à lire le résultat. Deux macros suffisent : <code>/random 20</code> pour toutes les actions, <code>/random 6</code> pour la récupération et les soins.</p>
+<pre>(Puissance · Diff 4 → 2 · seuil 6)
+/random 20</pre>
+  <p><code>/random</code> s'affiche pour les joueurs à portée. <code>/dice</code> fait le même tirage dans le canal de discussion actif, utile pour un groupe dispersé : à tester une fois avant la séance.</p>
+</section>
+
+<section class="sheet" id="mentions">
+  <span class="eyebrow">Mentions légales</span>
+  <p>AetherGlyph est une création de fan, gratuite et non officielle. Elle n'est pas à vendre et ne reproduit aucune illustration ni aucun texte officiel.</p>
+  <h3>Cypher System</h3>
+  <p lang="en">Compatible with the Cypher System.</p>
+  <p lang="en">This product is an independent production and is not affiliated with Monte Cook Games, LLC. It is published under the Cypher System Open License, found at http://csol.montecookgames.com.</p>
+  <p lang="en">CYPHER SYSTEM and its logo are trademarks of Monte Cook Games, LLC in the U.S.A. and other countries. All Monte Cook Games characters and character names, and the distinctive likenesses thereof, are trademarks of Monte Cook Games, LLC.</p>
+  <h3>FINAL FANTASY XIV</h3>
+  <p>Ce livre n'a aucun lien avec Square Enix et n'est ni approuvé ni soutenu par elle. FINAL FANTASY XIV © SQUARE ENIX. FINAL FANTASY, FINAL FANTASY XIV et Éorzéa sont des marques de Square Enix. Les noms de jobs, de peuples, de lieux et de créatures tirés du jeu restent sa propriété.</p>
+  <h3>Conversion assistée par IA</h3>
+  <p>La conversion du Cypher System vers l'univers de FINAL FANTASY XIV a été réalisée avec l'aide de Claude, un assistant IA d'Anthropic : rédaction des règles, liste des Vocations, illustrations schématiques et équilibrage par simulation de combats.</p>
+</section>
+
+</main>
+
+<script>
+(function(){
+  const q=document.getElementById('q'),info=document.getElementById('qinfo'),list=document.getElementById('qlist');
+  const prev=document.getElementById('qprev'),next=document.getElementById('qnext'),clr=document.getElementById('qclear');
+  const secs=Array.from(document.querySelectorAll('main.book > section.sheet'));
+  // Minuscules sans accents, en gardant une lettre par lettre pour que les positions correspondent.
+  function norm(s){let o='';for(let i=0;i<s.length;i++){const c=s[i];const n=c.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();o+=n.length?n[0]:c;}return o;}
+  let marks=[],cur=-1,timer=null;
+  function clearMarks(){
+    document.querySelectorAll('mark.hit').forEach(m=>{const p=m.parentNode;p.replaceChild(document.createTextNode(m.textContent),m);p.normalize();});
+    marks=[];cur=-1;
+  }
+  function setNav(){const on=marks.length>0;prev.disabled=!on;next.disabled=!on;clr.disabled=q.value==='';}
+  function go(i){
+    if(!marks.length)return;
+    cur=(i+marks.length)%marks.length;
+    marks.forEach(m=>m.classList.remove('on'));
+    marks[cur].classList.add('on');
+    marks[cur].scrollIntoView({block:'center'});
+    info.textContent=(cur+1)+' sur '+marks.length;
+  }
+  function run(){
+    clearMarks();list.innerHTML='';list.hidden=true;
+    const term=norm(q.value.trim());
+    if(term.length<2){info.textContent=q.value.trim()?'2 lettres au moins':'';setNav();return;}
+    secs.forEach(sec=>{
+      const w=document.createTreeWalker(sec,NodeFilter.SHOW_TEXT,{acceptNode:n=>n.parentNode.closest('svg,script,style')?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT});
+      const nodes=[];while(w.nextNode())nodes.push(w.currentNode);
+      let first=-1,count=0,snippet='';
+      nodes.forEach(n=>{
+        const t=n.nodeValue,nt=norm(t);let i=nt.indexOf(term);if(i<0)return;
+        if(first<0){first=marks.length;const full=(n.parentNode.closest('li,p,td,pre,h2,h3')||n.parentNode).textContent.replace(/\s+/g,' ').trim();snippet=full.length>110?full.slice(0,110)+'…':full;}
+        const frag=document.createDocumentFragment();let last=0;
+        while(i>=0){
+          frag.appendChild(document.createTextNode(t.slice(last,i)));
+          const m=document.createElement('mark');m.className='hit';m.textContent=t.slice(i,i+term.length);frag.appendChild(m);marks.push(m);count++;
+          last=i+term.length;i=nt.indexOf(term,last);
+        }
+        frag.appendChild(document.createTextNode(t.slice(last)));
+        n.parentNode.replaceChild(frag,n);
+      });
+      if(count){
+        const h=sec.querySelector('h2,h1');const title=h?h.textContent:(sec.id==='mentions'?'Mentions légales':'Sommaire');
+        const b=document.createElement('button');b.type='button';
+        const bt=document.createElement('b');bt.textContent=title+' · '+count+' résultat'+(count>1?'s':'');
+        const sp=document.createElement('span');sp.textContent=snippet;
+        b.appendChild(bt);b.appendChild(sp);b.addEventListener('click',()=>go(first));list.appendChild(b);
+      }
+    });
+    list.hidden=marks.length===0;
+    info.textContent=marks.length?marks.length+' résultat'+(marks.length>1?'s':''):'Aucun résultat';
+    setNav();
+  }
+  q.addEventListener('input',()=>{clearTimeout(timer);timer=setTimeout(run,180);});
+  q.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();clearTimeout(timer);if(!marks.length)run();go(e.shiftKey?cur-1:cur+1);}});
+  next.addEventListener('click',()=>go(cur+1));
+  prev.addEventListener('click',()=>go(cur-1));
+  clr.addEventListener('click',()=>{q.value='';run();q.focus();});
+})();
+</script>
+<script src="assets/site.js"></script>
+</body>
+</html>
