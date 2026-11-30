@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Forge des Archétypes · AetherGlyph</title>
-<meta name="description" content="Crée ton personnage AetherGlyph en six étapes et copie sa fiche prête à coller dans Discord.">
+<meta name="description" content="Crée ton personnage AetherGlyph en six étapes : fiche pour Discord, code pour le plugin et sauvegarde en fichier texte.">
 <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="assets/fonts.css">
 <style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
@@ -94,6 +94,11 @@ input[type=text],select,textarea{font-weight:400;background:var(--paper);border:
 .barrow{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
 #count{font-family:var(--mono);font-size:.8rem;color:var(--soft)}
 #status{font-size:.9rem;color:var(--crystal)}
+#pcode{font-family:var(--mono);font-size:.78rem;height:5.2em;word-break:break-all}
+.tuto{margin:0;padding-left:1.3em;font-size:.92rem;display:flex;flex-direction:column;gap:5px}
+.tuto code{font-family:var(--mono);font-size:.88em}
+.note p{margin:8px 0 0}
+.status{font-size:.9rem;color:var(--crystal)}
 .todo-list{margin:0;padding-left:1.2em;color:var(--warn);font-size:.9rem}
 .legal{font-size:.8rem;color:var(--soft)}
 details summary{cursor:pointer;font-size:.9rem;color:var(--crystal)}
@@ -236,8 +241,11 @@ function(){ // Fiche
   const todo=[];if(!S.voie)todo.push(["Choisir une Voie",0]);if(!S.temp)todo.push(["Choisir un Tempérament",1]);if(!cur())todo.push(["Choisir une Vocation",2]);
   if(S.voie&&left()>0)todo.push(["Répartir "+left()+" point"+(left()>1?"s":"")+" de Réserve",3]);if(S.voie&&S.apts.length<2)todo.push(["Choisir "+(2-S.apts.length)+" aptitude"+(2-S.apts.length>1?"s":"")+" de Voie",3]);if(cur()&&!phrase())todo.push(["Écrire la phrase de ta Vocation sur mesure",4]);if(!S.nom)todo.push(["Donner un nom",4]);
   const ready=S.voie&&S.temp&&cur();
-  return '<span class="eyebrow">Étape 6 sur 6</span><h2>Ta fiche Discord</h2>'+(todo.length?'<p class="lead">Il manque encore :</p><ul class="todo-list">'+todo.map(t=>'<li><button type="button" class="ghost" data-go="'+t[1]+'">'+t[0]+'</button></li>').join("")+'</ul>':'<p class="lead">Tout est prêt. Copie la fiche et colle-la telle quelle dans Discord : les ** deviennent du gras.</p>')+
-  (ready?'<textarea id="sheet" readonly aria-label="Fiche au format Discord">'+esc(md())+'</textarea><div class="barrow"><button type="button" class="primary" data-act="copy">Copier la fiche</button><span id="count"></span><span id="status" role="status"></span></div>':"")+
+  return '<span class="eyebrow">Étape 6 sur 6</span><h2>Ta fiche</h2>'+(todo.length?'<p class="lead">Il manque encore :</p><ul class="todo-list">'+todo.map(t=>'<li><button type="button" class="ghost" data-go="'+t[1]+'">'+t[0]+'</button></li>').join("")+'</ul>':'<p class="lead">Tout est prêt. Tu peux la coller dans Discord, l\'envoyer dans le plugin ou la garder dans un fichier.</p>')+
+  (ready?'<textarea id="sheet" readonly aria-label="Fiche au format Discord">'+esc(md())+'</textarea><div class="barrow"><button type="button" class="primary" data-act="copy" data-src="sheet" data-st="status" data-msg="Copié. Colle la fiche dans Discord.">Copier la fiche</button><span id="count"></span><span id="status" role="status"></span></div>'+
+  '<h3>Code pour le plugin</h3><p class="lead">Ce code contient toute ta fiche. Le plugin AetherGlyph la recrée en jeu d\'un seul clic, avec tes Réserves, tes compétences et tes facilités déjà remplies.</p><textarea id="pcode" readonly aria-label="Code de fiche pour le plugin"></textarea><div class="barrow"><button type="button" class="primary" data-act="copy" data-src="pcode" data-st="pstatus" data-msg="Code copié. En jeu, clique « Importer un code ».">Copier le code</button><span id="pstatus" class="status" role="status"></span></div>'+
+  '<div class="note"><b>Comment l\'utiliser en jeu</b><ol class="tuto"><li>Installe le plugin AetherGlyph (lien « Plugin » dans le menu du site) et connecte-toi à ton personnage.</li><li>Ici, clique « Copier le code ».</li><li>En jeu, tape <code>/aetherglyph</code> et choisis Joueur.</li><li>En haut de la fiche, clique « Importer un code », à côté de « Nouveau ». Le plugin lit le code que tu viens de copier et ajoute ton personnage à la liste.</li><li>Vérifie la fiche, puis clique « Enregistrer » en bas.</li><li>Pour ton MJ : dans le plugin, clique « Copier le code de ma fiche » et envoie-lui ce code-là. Il porte ton nom en jeu, dont le MJ a besoin pour suivre tes Réserves dans le chat.</li></ol><p>À compléter à la main dans le plugin : l\'élément de ton Affinité, les deux compétences de Beau parleur, et les facilités propres à ta capacité signature.</p></div>'+
+  '<h3>Sauvegarder ton personnage</h3><p class="lead">Un seul fichier texte avec trois parties : la fiche à lire, la fiche pour Discord et le code du plugin. Garde-le : il suffit pour retrouver ton personnage partout.</p><div class="barrow">'+(DL?'<button type="button" class="primary" data-act="dl">Enregistrer en fichier .txt</button>':"")+'<button type="button" data-act="copyall">Copier les trois parties</button><span id="fstatus" class="status" role="status"></span></div>':"")+
   '<div class="barrow"><button type="button" data-act="reset">Recommencer un personnage</button></div>';
 }];
 
@@ -277,12 +285,51 @@ function md(){const x=calc(),c=cur(),L=[];
   L.push("**Récupérations :** ☐ action  ☐ 10 min  ☐ 1 h  ☐ nuit");
   L.push("**Progrès du Rang :** ☐ Réserves  ☐ Maîtrise  ☐ Effort  ☐ Compétence");
   return L.join("\n");}
+const DL=true;
+const MODS={"Frappe brutale":["Frappe brutale",2,2,0,2,1],"Garde":["Garde (défense de Puissance)",0,3,1,0,0],"Balayage":["Balayage (deux ennemis au contact)",2,2,0,0,2],"Maîtrise d'arme":["Maîtrise d'arme",0,2,1,0,0],"Maîtrise des sorts":["Maîtrise des sorts",0,2,1,0,0],"Sort perçant":["Sort perçant (ignore l'Armure)",2,2,0,0,1],"Concentration":["Concentration (défense d'Éther)",0,3,1,0,0],"Coup précis":["Coup précis",2,2,1,0,1],"Esquive":["Esquive (défense de Célérité)",0,3,1,0,0],"Point faible":["Point faible (ennemi observé)",2,2,0,2,2]};
+const TECHMODS={melee:["Combo (même cible qu'au tour précédent)",2,2,0,2,0],distance:["Harcèlement (cible engagée par un allié)",2,2,1,0,0],ether:["Affinité (élément à choisir)",2,2,0,1,0]};
+function pluginSheet(){
+  const x=calc(),c=cur(),mod=m=>({Name:m[0],Kind:m[1],Mode:m[2],Steps:m[3],Damage:m[4],Cost:m[5]});
+  const names=[x.d[2],S.comp1,S.comp2];if(S.apts.includes("Sens du terrain"))names.push("Perception","Survie");
+  const seen={},skills=[];names.forEach(n=>{n=(n||"").trim();const k=n.toLowerCase();if(n&&!seen[k]){seen[k]=1;skills.push({Name:n,Level:1});}});
+  const mods=[];S.apts.forEach(a=>{if(MODS[a])mods.push(mod(MODS[a]));});
+  if(S.arme==="2")mods.push(mod(["Arme légère",2,2,1,0,0]));
+  if(TECHMODS[c.g.k])mods.push(mod(TECHMODS[c.g.k]));
+  const cat=ARMES.find(a=>a[0]===S.arme)[1].toLowerCase(),R=POOLS.map(p=>x.r[p[0]]);
+  return{Name:S.nom.trim()||"Nouveau personnage",Descriptor:S.temp,Type:S.voie,Concept:phrase(),Peuple:S.peuple.trim(),Rank:1,Xp:0,Poste:c.g.n,VocationOrigin:c.orig?"qui "+c.orig:"Sur mesure",
+    Cur:R,Max:R.slice(),Edge:POOLS.map(p=>x.m[p[0]]),Effort:1,Weapon:(S.armeNom.trim()||"Arme")+" ("+cat+")",WeaponDamage:+S.arme,Armor:x.arm,OverArmored:+S.tenue>x.t.tenue,Shield:!!S.bouclier,
+    Skills:skills,Modifiers:mods,Weakness:x.d[3],TypeAbilities:x.t.apts.filter(a=>S.apts.includes(a[0])).map(a=>a[0]+" : "+a[1]+".").join("\n"),PosteAbilities:techLine(c.g.tech[0]),
+    TraitCatalog:c.sig,TraitName:"",TraitDesc:S.vdesc.trim(),PowerCatalog:c.pow,PowerName:"",PowerDesc:"",PowerUsed:false,Eclat1:"",Eclat2:"",Recoveries:[false,false,false,false],Progress:[false,false,false,false],Notes:""};
+}
+async function deflateRaw(bytes){
+  if(typeof CompressionStream==="function"){try{const st=new Blob([bytes]).stream().pipeThrough(new CompressionStream("deflate-raw"));return new Uint8Array(await new Response(st).arrayBuffer());}catch(e){}}
+  const out=[];let i=0;do{const n=Math.min(65535,bytes.length-i),last=i+n>=bytes.length;out.push(last?1:0,n&255,n>>8,(~n)&255,((~n)>>8)&255);for(let j=0;j<n;j++)out.push(bytes[i+j]);i+=n;}while(i<bytes.length);
+  return new Uint8Array(out);
+}
+async function pluginCode(){
+  const json=JSON.stringify({Owner:(S.nom.trim()||"Forge").slice(0,40),Sheet:pluginSheet()});
+  const u=await deflateRaw(new TextEncoder().encode(json));let b="";for(let i=0;i<u.length;i++)b+=String.fromCharCode(u[i]);
+  return "AEG1:"+btoa(b);
+}
+function plain(){return md().replace(/\*\*/g,"").replace(/^\*(.*)\*$/gm,"$1").replace(/^> /gm,"   - ").replace(/ {3}\| {3}/g,"  |  ");}
+async function fileText(){
+  const bar="=".repeat(64),d=new Date(),dd=String(d.getDate()).padStart(2,"0")+"/"+String(d.getMonth()+1).padStart(2,"0")+"/"+d.getFullYear();
+  const code=await pluginCode();
+  return ["AETHERGLYPH · FICHE DE PERSONNAGE",(S.nom.trim()||"Personnage sans nom")+" · enregistrée le "+dd+" depuis la Forge des Archétypes","",
+    bar,"1. FICHE À LIRE",bar,"",plain(),"","",
+    bar,"2. FICHE POUR DISCORD","Copie tout ce qui se trouve entre les deux lignes de tirets et colle-le dans Discord.",bar,"","-".repeat(40),md(),"-".repeat(40),"","",
+    bar,"3. CODE POUR LE PLUGIN","En jeu : /aetherglyph, Joueur, puis « Importer un code ».","Copie la dernière ligne de ce fichier en entier, sans rien couper.","Plus simple : sélectionne tout le fichier (Ctrl+A), copie (Ctrl+C), puis clique","« Importer un code » : le plugin retrouve le code tout seul.","Pour ton MJ, utilise ensuite « Copier le code de ma fiche » dans le plugin.",bar,"",code,""].join("\r\n").replace(/\r?\n/g,"\r\n");
+}
+function copyText(text,st,msg,area){
+  const ok=()=>{st.textContent=msg;},fb=()=>{if(area){area.focus();area.select();st.textContent="Le texte est sélectionné : copie-le avec ton clavier ou le menu.";}else st.textContent="Copie impossible ici : utilise « Copier la fiche » et « Copier le code » séparément.";};
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(text).then(ok).catch(fb);else fb();
+}
 function render(scroll){
   if(S.bouclier&&!canShield())S.bouclier=false;
   renderSentence();renderSteps();renderSummary();
   $("panel").innerHTML=PANELS[S.step]();
   if(S.step===2)renderVocList();
-  if(S.step===5&&$("sheet")){const n=$("sheet").value.length;$("count").textContent=n+" / 2000 caractères";$("count").style.color=n>2000?"var(--warn)":"";}
+  if(S.step===5&&$("sheet")){const n=$("sheet").value.length;$("count").textContent=n+" / 2000 caractères";$("count").style.color=n>2000?"var(--warn)":"";pluginCode().then(c=>{if($("pcode"))$("pcode").value=c;});}
   $("back").hidden=S.step===0;
   const nx=$("next");nx.hidden=S.step===5;nx.disabled=S.step<3&&!done(S.step);
   nx.textContent=S.step<5?"Continuer : "+STEPS[S.step+1]:"";
@@ -311,8 +358,11 @@ document.addEventListener("click",e=>{
   else if(a==="apt"){if(S.apts.includes(v))S.apts=S.apts.filter(x=>x!==v);else if(S.apts.length<2)S.apts.push(v);}
   else if(a==="arme"||a==="tenue"){S[a]=v;}
   else if(a==="bouclier"){S.bouclier=v==="1"&&canShield();}
-  else if(a==="copy"){const t=$("sheet"),st=$("status");const ok=()=>{st.textContent="Copié. Colle la fiche dans Discord.";};const fb=()=>{t.focus();t.select();st.textContent="Le texte est sélectionné : copie-le avec ton clavier ou le menu.";};
-    if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t.value).then(ok).catch(fb);else fb();return;}
+  else if(a==="copy"){const t=$(b.dataset.src);copyText(t.value,$(b.dataset.st),b.dataset.msg,t);return;}
+  else if(a==="copyall"){fileText().then(t=>copyText(t,$("fstatus"),"Les trois parties sont copiées. Colle-les dans un fichier texte pour les garder.",null));return;}
+  else if(a==="dl"){fileText().then(t=>{const nm=(S.nom.trim()||"personnage").normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^A-Za-z0-9]+/g,"-").replace(/^-|-$/g,"").toLowerCase()||"personnage";
+      const u=URL.createObjectURL(new Blob(["﻿"+t],{type:"text/plain;charset=utf-8"})),l=document.createElement("a");l.href=u;l.download=nm+"-aetherglyph.txt";document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);
+      $("fstatus").textContent="Fichier « "+nm+"-aetherglyph.txt » enregistré dans tes téléchargements.";});return;}
   else if(a==="reset"){S=clone(VIDE);go(0);return;}
   render(false);
 });
