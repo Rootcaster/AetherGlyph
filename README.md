@@ -14,13 +14,17 @@ personnage, kit Discord).
 2. Dans « Dépôts de plugins personnalisés », colle ce lien, clique sur **+** puis enregistre :
 
    ```
-   https://raw.githubusercontent.com/Rootcaster/AetherGlyph/main/repo.json
+   https://raw.githubusercontent.com/Rootcaster/DalamudPlugins/main/repo.json
    ```
 
 3. Tape `/xlplugins`, cherche « AetherGlyph » et installe-le.
 4. Ouvre-le avec `/aetherglyph` (ou `/aeg`).
 
 Les mises à jour arrivent ensuite toutes seules.
+
+Ce lien est le [dépôt commun](https://github.com/Rootcaster/DalamudPlugins) à tous les plugins de
+RootCaster. L'ancien lien, propre à AetherGlyph, continue de fonctionner : si tu l'as déjà ajouté,
+tu n'as rien à changer.
 
 ## Ce qu'il fait
 
@@ -72,7 +76,8 @@ L'archive à distribuer est `bin/Release/AetherGlyph/latest.zip`.
 
 Le script met le numéro dans le projet et dans `repo.json`, puis compile. Il reste à pousser
 le commit et l'étiquette `v1.1.0.0` : l'action GitHub crée alors la Release avec `latest.zip`.
-C'est le numéro dans `repo.json` qui déclenche la mise à jour chez les joueurs.
+C'est le numéro dans `repo.json` qui déclenche la mise à jour chez les joueurs. Le dépôt commun, lui,
+reprend la nouvelle Release tout seul dans l'heure.
 
 ## Mentions
 
