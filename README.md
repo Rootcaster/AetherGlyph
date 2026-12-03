@@ -79,6 +79,15 @@ le commit et l'étiquette `v1.1.0.0` : l'action GitHub crée alors la Release av
 C'est le numéro dans `repo.json` qui déclenche la mise à jour chez les joueurs. Le dépôt commun, lui,
 reprend la nouvelle Release tout seul dans l'heure.
 
+## Conçu avec Claude
+
+Par souci de transparence : le code de ce plugin a été écrit par
+[Claude](https://claude.com/claude-code), l'assistant d'Anthropic, avec Claude Code. RootCaster a
+conçu le jeu AetherGlyph, décidé de ce que le plugin devait faire, orienté le travail et fait les
+essais en jeu.
+
+Claude apparaît pour cette raison parmi les contributeurs du dépôt.
+
 ## Licence
 
 Copyright © 2026 RootCaster. Le code du plugin est distribué sous [licence MIT](LICENSE) : tu peux
