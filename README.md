@@ -79,6 +79,14 @@ le commit et l'étiquette `v1.1.0.0` : l'action GitHub crée alors la Release av
 C'est le numéro dans `repo.json` qui déclenche la mise à jour chez les joueurs. Le dépôt commun, lui,
 reprend la nouvelle Release tout seul dans l'heure.
 
+## Licence
+
+Copyright © 2026 RootCaster. Le code du plugin est distribué sous [licence MIT](LICENSE) : tu peux
+le réutiliser et le modifier librement, à condition de conserver l'avis de copyright.
+
+La licence MIT couvre le code. Les règles du jeu et les textes adaptés du Cypher System restent
+soumis à la Cypher System Open License rappelée ci-dessous.
+
 ## Mentions
 
 Compatible with the Cypher System. This product is an independent production and is not
