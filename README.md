@@ -26,6 +26,14 @@ Ce lien est le [dépôt commun](https://github.com/Rootcaster/DalamudPlugins) à
 RootCaster. L'ancien lien, propre à AetherGlyph, continue de fonctionner : si tu l'as déjà ajouté,
 tu n'as rien à changer.
 
+### Numérotation des versions
+
+Le plugin est numéroté en `0.x` tant qu'il n'a pas été éprouvé en vraie partie : la `1.0` viendra
+après. Les toutes premières versions avaient été publiées sous les numéros `1.0.0.0` et `1.0.0.1`.
+Si tu avais installé l'une d'elles, désinstalle le plugin puis réinstalle-le une fois : Dalamud ne
+propose pas de mise à jour vers un numéro plus petit. Ta fiche et tes réglages restent en place, tant que tu ne demandes pas à Dalamud de supprimer les
+données du plugin.
+
 ## Ce qu'il fait
 
 À l'ouverture, tu choisis **Joueur** ou **Maître du jeu**.
@@ -71,11 +79,11 @@ L'archive à distribuer est `bin/Release/AetherGlyph/latest.zip`.
 ## Publier une version
 
 ```bash
-./nouvelle-version.sh 1.1.0.0
+./nouvelle-version.sh 0.6.0.0
 ```
 
 Le script met le numéro dans le projet et dans `repo.json`, puis compile. Il reste à pousser
-le commit et l'étiquette `v1.1.0.0` : l'action GitHub crée alors la Release avec `latest.zip`.
+le commit et l'étiquette `v0.6.0.0` : l'action GitHub crée alors la Release avec `latest.zip`.
 C'est le numéro dans `repo.json` qui déclenche la mise à jour chez les joueurs. Le dépôt commun, lui,
 reprend la nouvelle Release tout seul dans l'heure.
 

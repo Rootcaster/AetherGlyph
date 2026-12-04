@@ -2,7 +2,7 @@
 # Prépare une nouvelle version du plugin : met le numéro dans le projet et dans repo.json,
 # compile, et indique où se trouve l'archive à publier.
 #
-#   ./nouvelle-version.sh 1.1.0.0
+#   ./nouvelle-version.sh 0.6.0.0
 #
 # Ne met rien en ligne : la publication (commit, tag, Release) reste à faire ensuite.
 set -euo pipefail
@@ -10,7 +10,7 @@ cd "$(dirname "$0")"
 
 version="${1:-}"
 if [[ ! "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
-  echo "Usage : $0 X.Y.Z.W   (quatre nombres, par exemple 1.1.0.0)" >&2
+  echo "Usage : $0 X.Y.Z.W   (quatre nombres, par exemple 0.6.0.0)" >&2
   exit 1
 fi
 
